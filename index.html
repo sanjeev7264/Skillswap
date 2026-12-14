@@ -1,0 +1,3140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillSwap — Learn Skills. Share Knowledge. Grow Together.</title>
+
+  <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans & Caveat (for handwritten annotation) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+            hand: ['"Caveat"', 'cursive'],
+          },
+          colors: {
+            brand: {
+              white: '#FFFFFF',
+              lavender: '#F2EEFF',
+              purple: '#9670F5',
+              deep: '#6541C9',
+              lime: '#D9FF35',
+              black: '#111111',
+              grey: '#F5F5F8',
+            }
+          },
+          boxShadow: {
+            'soft': '0 20px 50px -12px rgba(101, 65, 201, 0.14)',
+            'card': '0 10px 30px -5px rgba(17, 17, 17, 0.06)',
+            'lime': '0 10px 28px -4px rgba(217, 255, 53, 0.7)',
+            'purple': '0 14px 30px -6px rgba(101, 65, 201, 0.4)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- React 18 & ReactDOM 18 & Babel Standalone -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: #FFFFFF;
+      color: #111111;
+      scroll-behavior: smooth;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F2EEFF;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #9670F5;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6541C9;
+    }
+
+    /* Glassmorphism & Agency Gradients */
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(150, 112, 245, 0.16);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(150, 112, 245, 0.18);
+    }
+
+    .hero-mesh {
+      background:
+        radial-gradient(circle at 15% 25%, rgba(150, 112, 245, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(217, 255, 53, 0.28) 0%, transparent 40%),
+        radial-gradient(circle at 75% 80%, rgba(101, 65, 201, 0.14) 0%, transparent 50%),
+        linear-gradient(180deg, #F2EEFF 0%, #FFFFFF 100%);
+    }
+
+    .purple-gradient {
+      background: linear-gradient(135deg, #9670F5 0%, #6541C9 100%);
+    }
+
+    .purple-gradient-dark {
+      background: linear-gradient(135deg, #1E1538 0%, #382273 55%, #6541C9 100%);
+    }
+
+    /* =====================================================================
+       TACTILE 3D EXTRUDED PUSH-BUTTON SYSTEM
+       ===================================================================== */
+    .btn-3d {
+      position: relative;
+      transform: translateY(0);
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.14s ease;
+      border-top: 1.5px solid rgba(255, 255, 255, 0.42);
+      will-change: transform, box-shadow;
+      user-select: none;
+    }
+    .btn-3d:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+    .btn-3d:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Primary Purple 3D Extruded Button */
+    .btn-3d-purple {
+      background: linear-gradient(180deg, #A380FF 0%, #7C52E8 55%, #6541C9 100%);
+      border: 1.5px solid #4928A6;
+      border-top-color: rgba(255, 255, 255, 0.55);
+      box-shadow:
+        0 5px 0 #44239E,
+        0 10px 20px -4px rgba(101, 65, 201, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .btn-3d-purple:hover:not(:disabled) {
+      box-shadow:
+        0 7px 0 #44239E,
+        0 14px 26px -4px rgba(101, 65, 201, 0.56),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .btn-3d-purple:active:not(:disabled) {
+      box-shadow:
+        0 1px 0 #44239E,
+        0 4px 10px -2px rgba(101, 65, 201, 0.4),
+        inset 0 2px 4px rgba(20, 10, 50, 0.35);
+    }
+
+    /* Neon Lime 3D Extruded Button */
+    .btn-3d-lime {
+      background: linear-gradient(180deg, #E5FF66 0%, #D9FF35 60%, #C4EB1E 100%);
+      border: 1.5px solid #111111;
+      border-top-color: rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 4px 0 #111111,
+        0 10px 22px -4px rgba(196, 235, 30, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+    .btn-3d-lime:hover:not(:disabled) {
+      box-shadow:
+        0 6px 0 #111111,
+        0 14px 26px -4px rgba(196, 235, 30, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .btn-3d-lime:active:not(:disabled) {
+      box-shadow:
+        0 1px 0 #111111,
+        0 3px 8px rgba(17, 17, 17, 0.25),
+        inset 0 2px 4px rgba(17, 17, 17, 0.2);
+    }
+
+    /* Dark / Obsidian 3D Extruded Button */
+    .btn-3d-dark {
+      background: linear-gradient(180deg, #2D2D34 0%, #16161A 65%, #0D0D10 100%);
+      border: 1.5px solid #000000;
+      border-top-color: rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 5px 0 #000000,
+        0 10px 20px -4px rgba(17, 17, 17, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .btn-3d-dark:hover:not(:disabled) {
+      box-shadow:
+        0 7px 0 #000000,
+        0 14px 24px -4px rgba(17, 17, 17, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+    .btn-3d-dark:active:not(:disabled) {
+      box-shadow:
+        0 1px 0 #000000,
+        0 4px 8px rgba(0, 0, 0, 0.3),
+        inset 0 2px 5px rgba(0, 0, 0, 0.6);
+    }
+
+    /* White / Lavender Glass 3D Extruded Button */
+    .btn-3d-light {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F7F5FF 100%);
+      border: 1.5px solid #D5C8FF;
+      border-top-color: #FFFFFF;
+      box-shadow:
+        0 4px 0 #C7B6FF,
+        0 8px 18px -4px rgba(101, 65, 201, 0.16),
+        inset 0 1px 0 #FFFFFF;
+    }
+    .btn-3d-light:hover:not(:disabled) {
+      box-shadow:
+        0 6px 0 #B39DFF,
+        0 12px 22px -4px rgba(101, 65, 201, 0.24),
+        inset 0 1px 0 #FFFFFF;
+    }
+    .btn-3d-light:active:not(:disabled) {
+      box-shadow:
+        0 1px 0 #B39DFF,
+        0 3px 8px rgba(101, 65, 201, 0.14),
+        inset 0 2px 4px rgba(101, 65, 201, 0.12);
+    }
+
+    /* Danger / Cancel Red 3D Extruded Button */
+    .btn-3d-danger {
+      background: linear-gradient(180deg, #FFF1F2 0%, #FFE4E6 100%);
+      border: 1.5px solid #FDA4AF;
+      border-top-color: #FFFFFF;
+      box-shadow:
+        0 4px 0 #F43F5E,
+        0 8px 16px -4px rgba(244, 63, 94, 0.25);
+    }
+    .btn-3d-danger:hover:not(:disabled) {
+      background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%);
+      color: #FFFFFF;
+      border-color: #BE123C;
+      box-shadow:
+        0 6px 0 #9F1239,
+        0 12px 20px -4px rgba(225, 29, 72, 0.4);
+    }
+    .btn-3d-danger:active:not(:disabled) {
+      box-shadow:
+        0 1px 0 #9F1239,
+        0 3px 8px rgba(225, 29, 72, 0.3);
+    }
+
+    /* Subtle Dark-Glass 3D Button (Footer) */
+    .btn-3d-glass-dark {
+      background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.08) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 4px 0 rgba(0, 0, 0, 0.75),
+        0 8px 16px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .btn-3d-glass-dark:hover:not(:disabled) {
+      box-shadow:
+        0 6px 0 rgba(0, 0, 0, 0.8),
+        0 12px 20px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .btn-3d-glass-dark:active:not(:disabled) {
+      box-shadow:
+        0 1px 0 rgba(0, 0, 0, 0.85),
+        0 3px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    /* 3D Card Tilt & Hover Micro-Interactions */
+    .tilt-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .tilt-card:hover {
+      box-shadow: 0 24px 48px -12px rgba(101, 65, 201, 0.2);
+    }
+
+    /* Floating Badge Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(1deg); }
+    }
+    @keyframes floatReverse {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(7px); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 255, 53, 0.75); }
+      50% { box-shadow: 0 0 0 10px rgba(217, 255, 53, 0); }
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =====================================================================
+       3D MOTION LOGO ANIMATIONS & PERSPECTIVE
+       ===================================================================== */
+    @keyframes logoOrbitSpin {
+      0% { transform: rotateZ(0deg); }
+      100% { transform: rotateZ(360deg); }
+    }
+    @keyframes logoCounterSpin {
+      0% { transform: rotateZ(360deg); }
+      100% { transform: rotateZ(0deg); }
+    }
+    @keyframes logoCorePulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(217, 255, 53, 0.7)); }
+      50% { transform: scale(1.25); filter: drop-shadow(0 0 10px rgba(217, 255, 53, 1)); }
+    }
+    @keyframes logoSheenSweep {
+      0%, 65% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+      80% { opacity: 0.65; }
+      100% { transform: translateX(220%) skewX(-24deg); opacity: 0; }
+    }
+    @keyframes logoFloat3D {
+      0%, 100% { transform: perspective(500px) rotateX(8deg) rotateY(-8deg) translateY(0px); }
+      50% { transform: perspective(500px) rotateX(-6deg) rotateY(10deg) translateY(-2.5px); }
+    }
+
+    .logo-3d-stage {
+      perspective: 600px;
+      transform-style: preserve-3d;
+    }
+    .logo-3d-cube {
+      transform-style: preserve-3d;
+      animation: logoFloat3D 5.5s ease-in-out infinite;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+    .group:hover .logo-3d-cube {
+      animation-play-state: paused;
+    }
+    .logo-orbit-cw {
+      transform-origin: 24px 24px;
+      animation: logoOrbitSpin 9s linear infinite;
+    }
+    .logo-orbit-ccw {
+      transform-origin: 24px 24px;
+      animation: logoCounterSpin 12s linear infinite;
+    }
+    .group:hover .logo-orbit-cw {
+      animation-duration: 3.2s;
+    }
+    .group:hover .logo-orbit-ccw {
+      animation-duration: 4.5s;
+    }
+    .logo-core-spark {
+      transform-origin: 24px 24px;
+      animation: logoCorePulse 2.4s ease-in-out infinite;
+    }
+    .logo-sheen {
+      animation: logoSheenSweep 4.8s ease-in-out infinite;
+    }
+
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+    .animate-float-reverse {
+      animation: floatReverse 4.5s ease-in-out infinite;
+    }
+    .animate-lime-pulse {
+      animation: pulseGlow 2.4s infinite;
+    }
+    .animate-view {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-float, .animate-float-reverse, .animate-lime-pulse, .animate-view,
+      .logo-3d-cube, .logo-orbit-cw, .logo-orbit-ccw, .logo-core-spark, .logo-sheen {
+        animation: none !important;
+      }
+      .tilt-card {
+        transition: none !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#D9FF35] selection:text-[#111111]">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef, useCallback } = React;
+
+    // =========================================================================
+    // CONSTANTS, DEMO ACCOUNTS & INITIAL SEED DATA
+    // =========================================================================
+    const EXAM_ROLL_NUMBER = '2601070113';
+    const CANDIDATE_NAME = 'Sanjeev Gope';
+    const STORAGE_KEY = 'skillswap_3d_exam_v1_2601070113';
+
+    const CATEGORIES = ['Programming', 'Design', 'Languages', 'Music', 'Business', 'Academics'];
+    const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
+
+    const DEMO_MEMBERS = [
+      {
+        id: 'sanjeev',
+        name: 'Sanjeev Gope',
+        initials: 'SG',
+        role: 'Full-Stack & 3D Web Developer',
+        avatarBg: 'from-[#6541C9] to-[#9670F5]'
+      },
+      {
+        id: 'alex',
+        name: 'Alex Johnson',
+        initials: 'AJ',
+        role: 'UI/UX & Motion Designer',
+        avatarBg: 'from-[#111111] to-[#6541C9]'
+      },
+      {
+        id: 'priya',
+        name: 'Priya Sharma',
+        initials: 'PS',
+        role: 'AI/ML & Python Mentor',
+        avatarBg: 'from-[#6541C9] to-[#4C1D95]'
+      },
+      {
+        id: 'rahul',
+        name: 'Rahul Verma',
+        initials: 'RV',
+        role: 'Acoustic Guitar & Audio Lead',
+        avatarBg: 'from-[#3730A3] to-[#9670F5]'
+      },
+      {
+        id: 'emma',
+        name: 'Emma Wilson',
+        initials: 'EW',
+        role: 'Spanish & Startup Pitch Coach',
+        avatarBg: 'from-[#5B21B6] to-[#7C3AED]'
+      }
+    ];
+
+    // =========================================================================
+    // UTILITY & SCHEDULING HELPERS
+    // =========================================================================
+    function generateId(prefix = 'ID') {
+      const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+      return `${prefix}-${rand}`;
+    }
+
+    function addHoursISO(hoursFromNow) {
+      return new Date(Date.now() + hoursFromNow * 60 * 60 * 1000).toISOString();
+    }
+
+    function formatDateTime(isoString) {
+      const d = new Date(isoString);
+      if (isNaN(d.getTime())) return 'Invalid Date';
+      return d.toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+    }
+
+    function formatRelativeHint(isoString) {
+      const diffMs = new Date(isoString).getTime() - Date.now();
+      const diffMins = Math.round(diffMs / 60000);
+      if (diffMins <= 0) return 'Started / Past';
+      if (diffMins < 60) return `In ${diffMins}m`;
+      const diffHrs = Math.round(diffMins / 60);
+      if (diffHrs < 48) return `In ${diffHrs}h`;
+      const diffDays = Math.round(diffHrs / 24);
+      return `In ${diffDays}d`;
+    }
+
+    function checkIntervalsOverlap(startA, durationAMins, startB, durationBMins) {
+      const a0 = new Date(startA).getTime();
+      const a1 = a0 + durationAMins * 60 * 1000;
+      const b0 = new Date(startB).getTime();
+      const b1 = b0 + durationBMins * 60 * 1000;
+      return a0 < b1 && b0 < a1;
+    }
+
+    function createInitialState() {
+      const wallets = {
+        sanjeev: 10,
+        alex: 10,
+        priya: 10,
+        rahul: 10,
+        emma: 10
+      };
+
+      const nowIso = new Date().toISOString();
+      const transactions = DEMO_MEMBERS.map((m) => ({
+        id: generateId('TXN'),
+        memberId: m.id,
+        type: 'Welcome Grant',
+        amount: 10,
+        description: `Initial 10 Time Credits credited to ${m.name}`,
+        timestamp: nowIso
+      }));
+
+      const offers = [
+        {
+          id: 'offer-1',
+          mentorId: 'sanjeev',
+          title: 'Interactive 3D Web with Three.js & React',
+          category: 'Programming',
+          level: 'Intermediate',
+          duration: 60,
+          cost: 3,
+          description: 'Build floating 3D scenes, lighting rigs, and smooth mouse parallax interactions from scratch.',
+          rating: 5.0,
+          reviewCount: 14,
+          slots: [
+            { id: 'slot-1a', startTime: addHoursISO(4), isBooked: false },
+            { id: 'slot-1b', startTime: addHoursISO(26), isBooked: false }
+          ]
+        },
+        {
+          id: 'offer-2',
+          mentorId: 'alex',
+          title: 'Figma Glassmorphism & 3D Card UI Systems',
+          category: 'Design',
+          level: 'Beginner',
+          duration: 60,
+          cost: 2,
+          description: 'Master modern agency grids, neon-lime accents, soft shadows, and responsive component tokens.',
+          rating: 4.9,
+          reviewCount: 19,
+          slots: [
+            { id: 'slot-2a', startTime: addHoursISO(3), isBooked: false },
+            { id: 'slot-2b', startTime: addHoursISO(28), isBooked: false }
+          ]
+        },
+        {
+          id: 'offer-3',
+          mentorId: 'priya',
+          title: 'Python Data Structures & Algorithm Sprint',
+          category: 'Programming',
+          level: 'Intermediate',
+          duration: 60,
+          cost: 3,
+          description: 'Solve real coding interview problems using trees, graphs, and dynamic programming patterns.',
+          rating: 4.9,
+          reviewCount: 22,
+          slots: [
+            { id: 'slot-3a', startTime: addHoursISO(5), isBooked: false },
+            { id: 'slot-3b', startTime: addHoursISO(30), isBooked: false }
+          ]
+        },
+        {
+          id: 'offer-4',
+          mentorId: 'rahul',
+          title: 'Acoustic Fingerstyle Guitar Essentials',
+          category: 'Music',
+          level: 'Beginner',
+          duration: 30,
+          cost: 1,
+          description: 'Learn rhythm patterns, chord transitions, and your first complete fingerstyle melody in 30 minutes.',
+          rating: 4.8,
+          reviewCount: 11,
+          slots: [
+            { id: 'slot-4a', startTime: addHoursISO(1.5), isBooked: false },
+            { id: 'slot-4b', startTime: addHoursISO(24), isBooked: false }
+          ]
+        },
+        {
+          id: 'offer-5',
+          mentorId: 'emma',
+          title: 'Conversational Spanish for Travel & Campus',
+          category: 'Languages',
+          level: 'Beginner',
+          duration: 30,
+          cost: 1,
+          description: 'Practice natural everyday Spanish dialogues, pronunciation, and essential travel phrases.',
+          rating: 4.9,
+          reviewCount: 16,
+          slots: [
+            { id: 'slot-5a', startTime: addHoursISO(6), isBooked: false },
+            { id: 'slot-5b', startTime: addHoursISO(32), isBooked: false }
+          ]
+        },
+        {
+          id: 'offer-6',
+          mentorId: 'emma',
+          title: 'Startup Pitch Deck & Storytelling Lab',
+          category: 'Business',
+          level: 'Advanced',
+          duration: 60,
+          cost: 4,
+          description: 'Turn your student project or hackathon prototype into a crisp 10-slide investor-ready pitch.',
+          rating: 5.0,
+          reviewCount: 9,
+          slots: [
+            { id: 'slot-6a', startTime: addHoursISO(8), isBooked: false },
+            { id: 'slot-6b', startTime: addHoursISO(48), isBooked: false }
+          ]
+        },
+        {
+          id: 'offer-7',
+          mentorId: 'priya',
+          title: 'Linear Algebra & Calculus Exam Prep',
+          category: 'Academics',
+          level: 'Intermediate',
+          duration: 60,
+          cost: 2,
+          description: 'Clear visual intuition for eigenvalues, matrices, and multivariable derivatives.',
+          rating: 4.8,
+          reviewCount: 15,
+          slots: [
+            { id: 'slot-7a', startTime: addHoursISO(10), isBooked: false },
+            { id: 'slot-7b', startTime: addHoursISO(36), isBooked: false }
+          ]
+        },
+        {
+          id: 'offer-8',
+          mentorId: 'alex',
+          title: 'Blender 3D Icon & Isometric Modeling',
+          category: 'Design',
+          level: 'Intermediate',
+          duration: 60,
+          cost: 3,
+          description: 'Model glossy 3D clay icons, studio lighting, and export crisp assets for web hero sections.',
+          rating: 4.9,
+          reviewCount: 13,
+          slots: [
+            { id: 'slot-8a', startTime: addHoursISO(12), isBooked: false },
+            { id: 'slot-8b', startTime: addHoursISO(50), isBooked: false }
+          ]
+        },
+        {
+          id: 'offer-9',
+          mentorId: 'rahul',
+          title: 'Music Theory & Lo-Fi Beat Production',
+          category: 'Music',
+          level: 'Intermediate',
+          duration: 60,
+          cost: 2,
+          description: 'Craft warm chord progressions, drum grooves, and clean mixes using free DAW tools.',
+          rating: 4.7,
+          reviewCount: 8,
+          slots: [
+            { id: 'slot-9a', startTime: addHoursISO(14), isBooked: false },
+            { id: 'slot-9b', startTime: addHoursISO(52), isBooked: false }
+          ]
+        },
+        {
+          id: 'offer-10',
+          mentorId: 'sanjeev',
+          title: 'Full-Stack REST APIs & System Design',
+          category: 'Programming',
+          level: 'Advanced',
+          duration: 60,
+          cost: 4,
+          description: 'Architect scalable Node.js backends, authentication flows, and database schemas.',
+          rating: 5.0,
+          reviewCount: 17,
+          slots: [
+            { id: 'slot-10a', startTime: addHoursISO(16), isBooked: false },
+            { id: 'slot-10b', startTime: addHoursISO(54), isBooked: false }
+          ]
+        },
+        {
+          id: 'offer-11',
+          mentorId: 'alex',
+          title: 'Japanese Hiragana & Anime Phrases',
+          category: 'Languages',
+          level: 'Beginner',
+          duration: 30,
+          cost: 1,
+          description: 'Read basic Hiragana characters and master polite greetings and everyday expressions.',
+          rating: 4.8,
+          reviewCount: 10,
+          slots: [
+            { id: 'slot-11a', startTime: addHoursISO(18), isBooked: false },
+            { id: 'slot-11b', startTime: addHoursISO(56), isBooked: false }
+          ]
+        },
+        {
+          id: 'offer-12',
+          mentorId: 'priya',
+          title: 'Academic Research Paper & LaTeX Mastery',
+          category: 'Academics',
+          level: 'Beginner',
+          duration: 30,
+          cost: 2,
+          description: 'Format IEEE/ACM conference papers effortlessly with clean equations, citations, and figures.',
+          rating: 4.9,
+          reviewCount: 12,
+          slots: [
+            { id: 'slot-12a', startTime: addHoursISO(20), isBooked: false },
+            { id: 'slot-12b', startTime: addHoursISO(60), isBooked: false }
+          ]
+        },
+        {
+          id: 'offer-13',
+          mentorId: 'rahul',
+          title: 'Personal Finance & Student Budgeting 101',
+          category: 'Business',
+          level: 'Beginner',
+          duration: 30,
+          cost: 1,
+          description: 'Build a simple monthly cash-flow tracker, emergency fund plan, and smart saving habits.',
+          rating: 4.8,
+          reviewCount: 7,
+          slots: [
+            { id: 'slot-13a', startTime: addHoursISO(22), isBooked: false }
+          ]
+        },
+        {
+          id: 'offer-14',
+          mentorId: 'emma',
+          title: 'Discrete Mathematics & Graph Theory Clinic',
+          category: 'Academics',
+          level: 'Advanced',
+          duration: 60,
+          cost: 5,
+          description: 'Deep dive into combinatorics, proofs, shortest-path algorithms, and logic gates.',
+          rating: 4.9,
+          reviewCount: 11,
+          slots: [
+            { id: 'slot-14a', startTime: addHoursISO(25), isBooked: false }
+          ]
+        }
+      ];
+
+      // Seed one ready-to-complete session for Mentor Desk testing (started 10 mins ago)
+      const pastReadyStart = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+      const seededBookings = [
+        {
+          id: 'SS-DEMO01',
+          offerId: 'offer-1',
+          slotId: 'slot-demo-ready',
+          skillTitle: 'Interactive 3D Web with Three.js & React',
+          category: 'Programming',
+          mentorId: 'sanjeev',
+          learnerId: 'alex',
+          startTime: pastReadyStart,
+          duration: 60,
+          cost: 3,
+          status: 'Booked',
+          refunded: false,
+          mentorPaid: false,
+          rated: false,
+          ratingGiven: null,
+          reviewText: '',
+          createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString()
+        }
+      ];
+
+      return {
+        currentMemberId: 'sanjeev',
+        wallets,
+        transactions,
+        offers,
+        bookings: seededBookings
+      };
+    }
+
+    // =========================================================================
+    // PROMINENT EXAM ROLL NUMBER BADGE COMPONENT
+    // =========================================================================
+    function ExamRollBadge({ variant = 'hero' }) {
+      const isHero = variant === 'hero';
+      return (
+        <div
+          className={`inline-flex flex-wrap items-center gap-2.5 ${
+            isHero ? 'mb-6' : ''
+          }`}
+        >
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#D9FF35] text-[#111111] border-2 border-[#111111] shadow-[0_4px_0_#111111,0_10px_24px_rgba(217,255,53,0.55)] animate-lime-pulse">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#111111]"></span>
+            <span className="font-display font-extrabold text-xs sm:text-sm tracking-wider uppercase">
+              EXAM ROLL NO: {EXAM_ROLL_NUMBER}
+            </span>
+          </div>
+
+          {isHero && (
+            <div className="inline-flex items-center gap-1 text-[#6541C9] select-none">
+              <svg
+                className="w-6 h-6 -rotate-12 text-[#6541C9]"
+                viewBox="0 0 32 32"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M26 8 C18 9, 12 14, 7 20" />
+                <path d="M13 21 L6 21 L7 14" />
+              </svg>
+              <span className="font-hand text-xl sm:text-2xl font-bold text-[#111111] -rotate-2">
+                {CANDIDATE_NAME}
+              </span>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // ANIMATED CREDIT COUNTER COMPONENT
+    // =========================================================================
+    function AnimatedCredits({ value }) {
+      const [displayVal, setDisplayVal] = useState(value);
+
+      useEffect(() => {
+        if (displayVal === value) return;
+        const diff = value - displayVal;
+        const step = diff > 0 ? 1 : -1;
+        const timer = setTimeout(() => {
+          setDisplayVal((prev) => prev + step);
+        }, 45);
+        return () => clearTimeout(timer);
+      }, [value, displayVal]);
+
+      return <span>{displayVal}</span>;
+    }
+
+    // =========================================================================
+    // 3D TILT CARD WRAPPER COMPONENT
+    // =========================================================================
+    function TiltCard({ children, className = '' }) {
+      const cardRef = useRef(null);
+
+      const handleMouseMove = (e) => {
+        const el = cardRef.current;
+        if (!el || window.innerWidth < 768) return;
+        const rect = el.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        el.style.transform = `perspective(900px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg) translateY(-4px)`;
+      };
+
+      const handleMouseLeave = () => {
+        const el = cardRef.current;
+        if (!el) return;
+        el.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg) translateY(0px)';
+      };
+
+      return (
+        <div
+          ref={cardRef}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+          className={`tilt-card ${className}`}
+        >
+          {children}
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // INTERACTIVE 3D HERO ILLUSTRATION (THREE.JS)
+    // =========================================================================
+    function Hero3DScene() {
+      const mountRef = useRef(null);
+
+      useEffect(() => {
+        const container = mountRef.current;
+        if (!container || typeof THREE === 'undefined') return;
+
+        const width = container.clientWidth || 480;
+        const height = container.clientHeight || 420;
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+        camera.position.set(0, 0.4, 8.2);
+
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+        dirLight.position.set(5, 8, 6);
+        scene.add(dirLight);
+
+        const purplePoint = new THREE.PointLight(0x9670f5, 1.6, 15);
+        purplePoint.position.set(-3, 2, 3);
+        scene.add(purplePoint);
+
+        const limePoint = new THREE.PointLight(0xd9ff35, 1.3, 15);
+        limePoint.position.set(3, -1, 3);
+        scene.add(limePoint);
+
+        const rootGroup = new THREE.Group();
+        scene.add(rootGroup);
+
+        // Materials
+        const purpleMat = new THREE.MeshStandardMaterial({
+          color: 0x6541c9,
+          roughness: 0.28,
+          metalness: 0.15
+        });
+        const lightPurpleMat = new THREE.MeshStandardMaterial({
+          color: 0x9670f5,
+          roughness: 0.3,
+          metalness: 0.1
+        });
+        const limeMat = new THREE.MeshStandardMaterial({
+          color: 0xd9ff35,
+          roughness: 0.25,
+          metalness: 0.1,
+          emissive: 0xd9ff35,
+          emissiveIntensity: 0.18
+        });
+        const darkMat = new THREE.MeshStandardMaterial({
+          color: 0x16161e,
+          roughness: 0.35,
+          metalness: 0.4
+        });
+        const whiteMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          roughness: 0.25
+        });
+
+        // 1. Floating Laptop showing Programming Code
+        const laptopGroup = new THREE.Group();
+        laptopGroup.position.set(-0.35, -0.25, 0.3);
+        laptopGroup.rotation.set(0.18, 0.32, -0.04);
+
+        const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.14, 1.7), darkMat);
+        laptopGroup.add(baseMesh);
+
+        const screenPivot = new THREE.Group();
+        screenPivot.position.set(0, 0.07, -0.82);
+        screenPivot.rotation.x = -0.22;
+
+        const screenBack = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.62, 0.08), purpleMat);
+        screenBack.position.set(0, 0.81, 0);
+        screenPivot.add(screenBack);
+
+        const screenDisplay = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.42), darkMat);
+        screenDisplay.position.set(0, 0.81, 0.045);
+        screenPivot.add(screenDisplay);
+
+        // Glowing Code Bars on Screen
+        const barColors = [limeMat, lightPurpleMat, whiteMat, limeMat, lightPurpleMat];
+        const barWidths = [1.2, 1.65, 0.95, 1.45, 1.1];
+        barWidths.forEach((bw, idx) => {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.1, 0.02), barColors[idx]);
+          bar.position.set(-0.95 + bw / 2, 1.24 - idx * 0.22, 0.055);
+          screenPivot.add(bar);
+        });
+
+        laptopGroup.add(screenPivot);
+        rootGroup.add(laptopGroup);
+
+        // 2. Floating Graduation Cap
+        const capGroup = new THREE.Group();
+        capGroup.position.set(1.25, 1.25, 0.5);
+        capGroup.rotation.set(0.28, -0.4, -0.18);
+
+        const capCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 0.45, 24), darkMat);
+        capGroup.add(capCrown);
+
+        const mortarboard = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.08, 1.65), purpleMat);
+        mortarboard.position.set(0, 0.26, 0);
+        mortarboard.rotation.y = Math.PI / 4;
+        capGroup.add(mortarboard);
+
+        const tasselBtn = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), limeMat);
+        tasselBtn.position.set(0, 0.32, 0);
+        capGroup.add(tasselBtn);
+
+        const tasselString = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.75, 12), limeMat);
+        tasselString.position.set(0.62, -0.05, 0.35);
+        tasselString.rotation.z = -0.35;
+        capGroup.add(tasselString);
+
+        rootGroup.add(capGroup);
+
+        // 3. Stacked 3D Books
+        const booksGroup = new THREE.Group();
+        booksGroup.position.set(-1.55, 1.05, -0.2);
+        booksGroup.rotation.set(0.2, 0.45, 0.14);
+
+        const book1 = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.24, 0.95), lightPurpleMat);
+        const pages1 = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.18, 0.88), whiteMat);
+        pages1.position.x = 0.03;
+        booksGroup.add(book1, pages1);
+
+        const book2 = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.22, 0.85), limeMat);
+        book2.position.set(0.06, 0.24, 0.04);
+        book2.rotation.y = 0.22;
+        booksGroup.add(book2);
+
+        rootGroup.add(booksGroup);
+
+        // 4. Orbital Ring & Neon-Lime Geometric Knowledge Nodes
+        const orbitRing = new THREE.Mesh(
+          new THREE.TorusGeometry(2.65, 0.035, 16, 80),
+          new THREE.MeshStandardMaterial({ color: 0x9670f5, transparent: true, opacity: 0.45 })
+        );
+        orbitRing.rotation.set(1.15, 0.25, 0);
+        rootGroup.add(orbitRing);
+
+        const octaNode = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), limeMat);
+        octaNode.position.set(1.85, -0.95, 0.6);
+        rootGroup.add(octaNode);
+
+        const torusKnot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.28, 0.09, 64, 16), lightPurpleMat);
+        torusKnot.position.set(-1.85, -1.05, 0.5);
+        rootGroup.add(torusKnot);
+
+        // Mouse Parallax & Gentle Floating Animation
+        let targetX = 0;
+        let targetY = 0;
+        const onPointerMove = (e) => {
+          const rect = container.getBoundingClientRect();
+          const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+          targetX = nx * 0.35;
+          targetY = ny * 0.25;
+        };
+        window.addEventListener('pointermove', onPointerMove);
+
+        const onResize = () => {
+          if (!container) return;
+          const w = container.clientWidth || 480;
+          const h = container.clientHeight || 420;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        };
+        window.addEventListener('resize', onResize);
+
+        let frameId;
+        const clock = new THREE.Clock();
+
+        const animate = () => {
+          frameId = requestAnimationFrame(animate);
+          const t = clock.getElapsedTime();
+
+          laptopGroup.position.y = -0.25 + Math.sin(t * 1.6) * 0.1;
+          capGroup.position.y = 1.25 + Math.sin(t * 1.9 + 1) * 0.12;
+          capGroup.rotation.y = -0.4 + Math.sin(t * 0.9) * 0.15;
+          booksGroup.position.y = 1.05 + Math.cos(t * 1.5) * 0.1;
+          octaNode.rotation.x = t * 1.2;
+          octaNode.rotation.y = t * 1.5;
+          torusKnot.rotation.x = -t * 1.1;
+          torusKnot.rotation.y = t * 0.9;
+          orbitRing.rotation.z = t * 0.25;
+
+          rootGroup.rotation.y += (targetX - rootGroup.rotation.y) * 0.06;
+          rootGroup.rotation.x += (targetY - rootGroup.rotation.x) * 0.06;
+
+          renderer.render(scene, camera);
+        };
+        animate();
+
+        return () => {
+          cancelAnimationFrame(frameId);
+          window.removeEventListener('pointermove', onPointerMove);
+          window.removeEventListener('resize', onResize);
+          renderer.dispose();
+        };
+      }, []);
+
+      return (
+        <div className="relative w-full h-[340px] sm:h-[420px] lg:h-[470px] rounded-3xl bg-white/60 backdrop-blur-md border border-purple-200/70 shadow-soft overflow-hidden">
+          <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
+
+          {/* Bottom-Right Floating Skill Card */}
+          <div className="absolute bottom-4 right-4 glass-card px-4 py-2.5 rounded-2xl shadow-card flex items-center gap-2.5 animate-float">
+            <span className="w-3 h-3 rounded-full bg-[#D9FF35] border border-[#111111]"></span>
+            <div>
+              <p className="text-[11px] font-extrabold text-[#111111] leading-none">
+                10 Free Time Credits
+              </p>
+              <p className="text-[10px] text-gray-500 font-semibold mt-0.5">
+                Interactive 3D Workspace
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // CUSTOM 3D-INSPIRED SKILLSWAP SVG EMBLEM COMPONENT
+    // =========================================================================
+    function SkillSwapLogo({ size = 'md' }) {
+      const uid = React.useId().replace(/:/g, '');
+      const dims = size === 'sm' ? 'w-11 h-11' : 'w-12 h-12';
+      const boxRef = useRef(null);
+
+      const handlePointerMove = (e) => {
+        const el = boxRef.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        el.style.transform = `perspective(500px) rotateY(${x * 28}deg) rotateX(${-y * 28}deg) scale(1.08)`;
+      };
+
+      const handlePointerLeave = () => {
+        const el = boxRef.current;
+        if (!el) return;
+        el.style.transform = '';
+      };
+
+      return (
+        <div
+          className="logo-3d-stage relative shrink-0"
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
+        >
+          {/* Ambient 3D Neon-Lime & Purple Halo Glow */}
+          <div className="absolute -inset-1 rounded-2xl bg-gradient-to-tr from-[#9670F5]/50 via-[#6541C9]/30 to-[#D9FF35]/60 blur-md opacity-75 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+
+          {/* 3D Extruded Housing */}
+          <div
+            ref={boxRef}
+            className={`${dims} logo-3d-cube relative rounded-2xl bg-gradient-to-br from-[#1A0E3B] via-[#3A1E8A] to-[#6541C9] p-1.5 flex items-center justify-center shadow-[0_6px_0_#12082B,0_14px_28px_-4px_rgba(101,65,201,0.65)] border border-white/30 overflow-hidden`}
+          >
+            {/* Top 3D Specular Bevel */}
+            <div className="absolute inset-x-1.5 top-0.5 h-3 rounded-t-xl bg-gradient-to-b from-white/35 to-transparent pointer-events-none"></div>
+
+            {/* Animated Gloss Sweep */}
+            <div className="logo-sheen absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none"></div>
+
+            <svg
+              viewBox="0 0 48 48"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="w-full h-full overflow-visible drop-shadow-[0_4px_6px_rgba(0,0,0,0.55)] relative z-10"
+              aria-hidden="true"
+            >
+              <defs>
+                {/* 3D Metallic Purple Gradient */}
+                <linearGradient id={`ss-purple-${uid}`} x1="6" y1="6" x2="38" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#ECE3FF" />
+                  <stop offset="40%" stopColor="#A682FF" />
+                  <stop offset="100%" stopColor="#5D35C7" />
+                </linearGradient>
+
+                {/* 3D Extruded Purple Side Depth */}
+                <linearGradient id={`ss-purple-depth-${uid}`} x1="8" y1="10" x2="36" y2="28" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#3D1F8F" />
+                  <stop offset="100%" stopColor="#230E5C" />
+                </linearGradient>
+
+                {/* 3D Neon-Lime Gradient */}
+                <linearGradient id={`ss-lime-${uid}`} x1="10" y1="18" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#F5FFBA" />
+                  <stop offset="50%" stopColor="#D9FF35" />
+                  <stop offset="100%" stopColor="#8FB800" />
+                </linearGradient>
+
+                {/* 3D Extruded Lime Side Depth */}
+                <linearGradient id={`ss-lime-depth-${uid}`} x1="12" y1="22" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#638000" />
+                  <stop offset="100%" stopColor="#394A00" />
+                </linearGradient>
+              </defs>
+
+              {/* Outer Counter-Rotating Orbital Ring with Satellite Nodes */}
+              <g className="logo-orbit-ccw">
+                <circle
+                  cx="24"
+                  cy="24"
+                  r="20.5"
+                  stroke="rgba(255,255,255,0.22)"
+                  strokeWidth="1.25"
+                  strokeDasharray="4 4"
+                />
+                <circle cx="24" cy="3.5" r="2" fill="#D9FF35" />
+                <circle cx="24" cy="44.5" r="1.8" fill="#B69CFF" />
+              </g>
+
+              {/* Inner Clockwise Orbital Energy Arcs */}
+              <g className="logo-orbit-cw">
+                <path
+                  d="M 8 16 A 18 18 0 0 1 32 8"
+                  stroke="#D9FF35"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeOpacity="0.85"
+                />
+                <path
+                  d="M 40 32 A 18 18 0 0 1 16 40"
+                  stroke="#C4ADFF"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeOpacity="0.85"
+                />
+              </g>
+
+              {/* 3D Extruded Shadow Layer (Bottom Neon-Lime Ribbon) */}
+              <path
+                d="M36.5 25.3C39.5 28.6 39.2 34.2 35.4 37.6C31.3 41.2 23.6 41.3 17.8 38.0L13.5 41.0L12.6 31.6L21.9 33.2L19.6 34.9C23.8 36.9 29.2 36.8 32.1 34.2C34.2 32.3 34.4 29.2 32.5 27.3L36.5 25.3Z"
+                fill={`url(#ss-lime-depth-${uid})`}
+              />
+
+              {/* Top Face: Lower-Right Interlocking Neon-Lime Swap Ribbon */}
+              <path
+                d="M36.5 23.2C39.5 26.5 39.2 32.1 35.4 35.5C31.3 39.1 23.6 39.2 17.8 35.9L13.5 38.9L12.6 29.5L21.9 31.1L19.6 32.8C23.8 34.8 29.2 34.7 32.1 32.1C34.2 30.2 34.4 27.1 32.5 25.2L36.5 23.2Z"
+                fill={`url(#ss-lime-${uid})`}
+                className="transition-transform duration-300 origin-center group-hover:translate-x-[1px] group-hover:translate-y-[1px]"
+              />
+
+              {/* 3D Extruded Shadow Layer (Upper Royal-Purple Ribbon) */}
+              <path
+                d="M11.5 26.6C8.5 23.3 8.8 17.7 12.6 14.3C16.7 10.7 24.4 10.6 30.2 13.9L34.5 10.9L35.4 20.3L26.1 18.7L28.4 17.0C24.2 15.0 18.8 15.1 15.9 17.7C13.8 19.6 13.6 22.7 15.5 24.6L11.5 26.6Z"
+                fill={`url(#ss-purple-depth-${uid})`}
+              />
+
+              {/* Top Face: Upper-Left Interlocking Royal-Purple Swap Ribbon */}
+              <path
+                d="M11.5 24.5C8.5 21.2 8.8 15.6 12.6 12.2C16.7 8.6 24.4 8.5 30.2 11.8L34.5 8.8L35.4 18.2L26.1 16.6L28.4 14.9C24.2 12.9 18.8 13.0 15.9 15.6C13.8 17.5 13.6 20.6 15.5 22.5L11.5 24.5Z"
+                fill={`url(#ss-purple-${uid})`}
+                className="transition-transform duration-300 origin-center group-hover:-translate-x-[1px] group-hover:-translate-y-[1px]"
+              />
+
+              {/* 3D Specular Edge Highlight on Ribbons */}
+              <path
+                d="M15.2 21.8C19.5 24.4 28.5 23.6 32.8 26.2"
+                stroke="#FFFFFF"
+                strokeWidth="2.3"
+                strokeLinecap="round"
+                strokeOpacity="0.92"
+              />
+
+              {/* Glowing Pulsing Core Energy Node */}
+              <g className="logo-core-spark">
+                <circle cx="24" cy="24" r="4.2" fill="#D9FF35" fillOpacity="0.3" />
+                <circle cx="24" cy="24" r="2.7" fill="#D9FF35" stroke="#180B38" strokeWidth="1.2" />
+                <circle cx="23.2" cy="23.2" r="0.9" fill="#FFFFFF" />
+              </g>
+            </svg>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // MAIN APPLICATION COMPONENT
+    // =========================================================================
+    function App() {
+      // Load persisted state from localStorage or initialize default
+      const [appState, setAppState] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && parsed.wallets && parsed.offers && parsed.bookings) {
+              return parsed;
+            }
+          }
+        } catch (err) {
+          console.error('Failed to read localStorage:', err);
+        }
+        return createInitialState();
+      });
+
+      // Persist on every change
+      useEffect(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (err) {
+          console.error('Failed to save localStorage:', err);
+        }
+      }, [appState]);
+
+      // Navigation & UI States
+      const [activeTab, setActiveTab] = useState('home'); // 'home' | 'marketplace' | 'how' | 'sessions' | 'mentor' | 'wallet'
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [toast, setToast] = useState(null); // { type: 'success' | 'error' | 'info', title, message }
+
+      // Marketplace Filter States
+      const [searchQuery, setSearchQuery] = useState('');
+      const [selectedCategory, setSelectedCategory] = useState('All');
+      const [selectedLevel, setSelectedLevel] = useState('All');
+      const [sortBy, setSortBy] = useState('recommended');
+      const [selectedSlotsByOffer, setSelectedSlotsByOffer] = useState({});
+
+      // My Sessions Filter & Rating Modal State
+      const [sessionFilter, setSessionFilter] = useState('All');
+      const [ratingModalBooking, setRatingModalBooking] = useState(null);
+      const [ratingStars, setRatingStars] = useState(5);
+      const [ratingReview, setRatingReview] = useState('');
+
+      // Mentor Desk Create Offer Form States
+      const [newOfferTitle, setNewOfferTitle] = useState('');
+      const [newOfferCategory, setNewOfferCategory] = useState('Programming');
+      const [newOfferLevel, setNewOfferLevel] = useState('Beginner');
+      const [newOfferDuration, setNewOfferDuration] = useState(60);
+      const [newOfferCost, setNewOfferCost] = useState(2);
+      const [newOfferDescription, setNewOfferDescription] = useState('');
+      const [newOfferSlotInput, setNewOfferSlotInput] = useState('');
+      const [newOfferSlots, setNewOfferSlots] = useState([]);
+      const [formErrors, setFormErrors] = useState({});
+
+      // Toast helper
+      const showToast = useCallback((type, title, message) => {
+        setToast({ id: Date.now(), type, title, message });
+      }, []);
+
+      useEffect(() => {
+        if (!toast) return;
+        const timer = setTimeout(() => setToast(null), 5000);
+        return () => clearTimeout(timer);
+      }, [toast]);
+
+      // Current Member Derived Values
+      const currentMember = useMemo(
+        () => DEMO_MEMBERS.find((m) => m.id === appState.currentMemberId) || DEMO_MEMBERS[0],
+        [appState.currentMemberId]
+      );
+      const currentBalance = appState.wallets[currentMember.id] ?? 0;
+
+      const memberMap = useMemo(() => {
+        const map = {};
+        DEMO_MEMBERS.forEach((m) => {
+          map[m.id] = m;
+        });
+        return map;
+      }, []);
+
+      // Switch Demo Member
+      const handleSwitchMember = (memberId) => {
+        setAppState((prev) => ({ ...prev, currentMemberId: memberId }));
+        setSelectedSlotsByOffer({});
+        const target = DEMO_MEMBERS.find((m) => m.id === memberId);
+        if (target) {
+          showToast('info', `Switched to ${target.name}`, `Active wallet balance: ${appState.wallets[memberId] ?? 10} credits.`);
+        }
+      };
+
+      // Reset Demo Data
+      const handleResetDemo = () => {
+        const fresh = createInitialState();
+        setAppState(fresh);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+        setSelectedSlotsByOffer({});
+        showToast('success', 'Demo Data Reset', 'All 5 demo accounts have been restored to 10 starting credits.');
+      };
+
+      // =====================================================================
+      // MODULE 3: SESSION BOOKING ENGINE (WITH ALL 6 STRICT VALIDATION RULES)
+      // =====================================================================
+      const handleBookSession = (offer) => {
+        const chosenSlotId = selectedSlotsByOffer[offer.id];
+        if (!chosenSlotId) {
+          showToast('error', 'Select a Time Slot', 'Please click an available time slot pill on the card before booking.');
+          return;
+        }
+
+        const slot = offer.slots.find((s) => s.id === chosenSlotId);
+        if (!slot) {
+          showToast('error', 'Invalid Slot', 'Selected time slot could not be found.');
+          return;
+        }
+
+        // RULE 1: Prevent booking own offer
+        if (offer.mentorId === currentMember.id) {
+          showToast('error', 'Booking Blocked (Own Offer)', 'You cannot book your own skill listing.');
+          return;
+        }
+
+        // RULE 2: Prevent booking an already occupied slot
+        if (slot.isBooked) {
+          showToast('error', 'Slot Already Occupied', 'This time slot has already been booked by another student.');
+          return;
+        }
+
+        // RULE 3: Prevent booking a slot in the past
+        const nowMs = Date.now();
+        const slotStartMs = new Date(slot.startTime).getTime();
+        if (slotStartMs <= nowMs) {
+          showToast('error', 'Past Time Slot Rejected', 'You cannot book a session whose start time has already passed.');
+          return;
+        }
+
+        // RULE 4: Prevent insufficient credits (no negative balance)
+        if (currentBalance < offer.cost) {
+          showToast(
+            'error',
+            'Insufficient Time Credits',
+            `This session costs ${offer.cost} credits, but you only have ${currentBalance} credits.`
+          );
+          return;
+        }
+
+        // RULE 5: Maximum 3 active ("Booked") learner bookings per member
+        const activeLearnerBookings = appState.bookings.filter(
+          (b) => b.learnerId === currentMember.id && b.status === 'Booked'
+        );
+        if (activeLearnerBookings.length >= 3) {
+          showToast(
+            'error',
+            'Active Booking Limit Reached',
+            'You already have 3 active learner bookings. Complete or cancel an existing session first.'
+          );
+          return;
+        }
+
+        // RULE 6: Prevent overlapping sessions (both learner AND mentor active sessions)
+        const myActiveSessions = appState.bookings.filter(
+          (b) =>
+            b.status === 'Booked' &&
+            (b.learnerId === currentMember.id || b.mentorId === currentMember.id)
+        );
+        const overlappingSession = myActiveSessions.find((existing) =>
+          checkIntervalsOverlap(slot.startTime, offer.duration, existing.startTime, existing.duration)
+        );
+        if (overlappingSession) {
+          showToast(
+            'error',
+            'Schedule Conflict Detected',
+            `Overlaps with your active session "${overlappingSession.skillTitle}" (${formatDateTime(overlappingSession.startTime)}).`
+          );
+          return;
+        }
+
+        // ALL VALIDATIONS PASSED -> Atomically deduct credits, occupy slot, create booking & ledger entry
+        const bookingId = generateId('SS');
+        const txnId = generateId('TXN');
+        const createdAt = new Date().toISOString();
+
+        const newBooking = {
+          id: bookingId,
+          offerId: offer.id,
+          slotId: slot.id,
+          skillTitle: offer.title,
+          category: offer.category,
+          mentorId: offer.mentorId,
+          learnerId: currentMember.id,
+          startTime: slot.startTime,
+          duration: offer.duration,
+          cost: offer.cost,
+          status: 'Booked',
+          refunded: false,
+          mentorPaid: false,
+          rated: false,
+          ratingGiven: null,
+          reviewText: '',
+          createdAt
+        };
+
+        const newTransaction = {
+          id: txnId,
+          memberId: currentMember.id,
+          type: 'Session Booking',
+          amount: -offer.cost,
+          description: `Booked "${offer.title}" with ${memberMap[offer.mentorId]?.name} (${bookingId})`,
+          timestamp: createdAt
+        };
+
+        setAppState((prev) => ({
+          ...prev,
+          wallets: {
+            ...prev.wallets,
+            [currentMember.id]: prev.wallets[currentMember.id] - offer.cost
+          },
+          transactions: [newTransaction, ...prev.transactions],
+          offers: prev.offers.map((o) =>
+            o.id === offer.id
+              ? {
+                  ...o,
+                  slots: o.slots.map((s) => (s.id === slot.id ? { ...s, isBooked: true } : s))
+                }
+              : o
+          ),
+          bookings: [newBooking, ...prev.bookings]
+        }));
+
+        setSelectedSlotsByOffer((prev) => {
+          const copy = { ...prev };
+          delete copy[offer.id];
+          return copy;
+        });
+
+        showToast(
+          'success',
+          `Booking Confirmed (${bookingId})`,
+          `${offer.cost} credits deducted. Scheduled for ${formatDateTime(slot.startTime)}.`
+        );
+      };
+
+      // =====================================================================
+      // MODULE 4: CANCEL SESSION (REFUND POLICY + SLOT RELEASE + NO DUPLICATES)
+      // =====================================================================
+      const handleCancelBooking = (booking) => {
+        if (booking.status !== 'Booked') {
+          showToast('error', 'Cannot Cancel', 'Only active "Booked" sessions can be cancelled.');
+          return;
+        }
+        if (booking.refunded) {
+          showToast('error', 'Duplicate Refund Blocked', 'This booking has already been refunded.');
+          return;
+        }
+
+        const nowMs = Date.now();
+        const startMs = new Date(booking.startTime).getTime();
+        const hoursUntilStart = (startMs - nowMs) / (1000 * 60 * 60);
+
+        // Refund rule:
+        // >= 2 hours before start: 100% full refund
+        // < 2 hours before start: 50% refund rounded down
+        const isFullRefund = hoursUntilStart >= 2;
+        const refundAmount = isFullRefund ? booking.cost : Math.floor(booking.cost * 0.5);
+        const policyNote = isFullRefund
+          ? '100% Full Refund (cancelled >= 2h before start)'
+          : '50% Late-Cancel Refund (rounded down, < 2h before start)';
+
+        const timestamp = new Date().toISOString();
+        const refundTxn =
+          refundAmount > 0
+            ? {
+                id: generateId('TXN'),
+                memberId: booking.learnerId,
+                type: 'Cancellation Refund',
+                amount: refundAmount,
+                description: `Refund for "${booking.skillTitle}" (${booking.id}) — ${policyNote}`,
+                timestamp
+              }
+            : null;
+
+        setAppState((prev) => ({
+          ...prev,
+          wallets: {
+            ...prev.wallets,
+            [booking.learnerId]: prev.wallets[booking.learnerId] + refundAmount
+          },
+          transactions: refundTxn ? [refundTxn, ...prev.transactions] : prev.transactions,
+          offers: prev.offers.map((o) =>
+            o.id === booking.offerId
+              ? {
+                  ...o,
+                  slots: o.slots.map((s) => (s.id === booking.slotId ? { ...s, isBooked: false } : s))
+                }
+              : o
+          ),
+          bookings: prev.bookings.map((b) =>
+            b.id === booking.id
+              ? {
+                  ...b,
+                  status: 'Cancelled',
+                  refunded: true,
+                  refundAmount
+                }
+              : b
+          )
+        }));
+
+        showToast(
+          'info',
+          `Session Cancelled (+${refundAmount} Credits)`,
+          `${policyNote}. The time slot has been released back to the Marketplace.`
+        );
+      };
+
+      // =====================================================================
+      // MODULE 4: SUBMIT RATING (1-5 STARS, ONCE AFTER COMPLETION)
+      // =====================================================================
+      const handleSubmitRating = (e) => {
+        e.preventDefault();
+        if (!ratingModalBooking) return;
+        if (ratingModalBooking.status !== 'Completed') {
+          showToast('error', 'Not Completed Yet', 'You can only rate a session after it is marked Completed.');
+          return;
+        }
+        if (ratingModalBooking.rated) {
+          showToast('error', 'Already Rated', 'You have already submitted a rating for this session.');
+          return;
+        }
+
+        const stars = Math.min(5, Math.max(1, Number(ratingStars)));
+
+        setAppState((prev) => ({
+          ...prev,
+          bookings: prev.bookings.map((b) =>
+            b.id === ratingModalBooking.id
+              ? { ...b, rated: true, ratingGiven: stars, reviewText: ratingReview.trim() }
+              : b
+          ),
+          offers: prev.offers.map((o) => {
+            if (o.id !== ratingModalBooking.offerId) return o;
+            const totalScore = o.rating * o.reviewCount + stars;
+            const newCount = o.reviewCount + 1;
+            const newAvg = Number((totalScore / newCount).toFixed(1));
+            return {
+              ...o,
+              rating: newAvg,
+              reviewCount: newCount
+            };
+          })
+        }));
+
+        showToast('success', 'Rating Submitted', `You rated "${ratingModalBooking.skillTitle}" ${stars}/5 stars.`);
+        setRatingModalBooking(null);
+        setRatingStars(5);
+        setRatingReview('');
+      };
+
+      // =====================================================================
+      // MODULE 5: MENTOR DESK — COMPLETE SESSION & EARN FULL CREDITS
+      // =====================================================================
+      const handleCompleteSession = (booking) => {
+        if (booking.mentorId !== currentMember.id) {
+          showToast('error', 'Unauthorized', 'Only the assigned mentor can complete this session.');
+          return;
+        }
+        if (booking.status !== 'Booked') {
+          showToast('error', 'Invalid Status', 'Only active "Booked" sessions can be completed.');
+          return;
+        }
+        if (booking.mentorPaid) {
+          showToast('error', 'Duplicate Earnings Prevented', 'Credits for this session have already been awarded.');
+          return;
+        }
+
+        // Enforce: Complete sessions ONLY at or after their start time
+        const nowMs = Date.now();
+        const startMs = new Date(booking.startTime).getTime();
+        if (nowMs < startMs) {
+          showToast(
+            'error',
+            'Session Has Not Started Yet',
+            `You can only mark this session completed at or after ${formatDateTime(booking.startTime)}.`
+          );
+          return;
+        }
+
+        const timestamp = new Date().toISOString();
+        const earningTxn = {
+          id: generateId('TXN'),
+          memberId: booking.mentorId,
+          type: 'Mentor Earnings',
+          amount: booking.cost,
+          description: `Taught "${booking.skillTitle}" to ${memberMap[booking.learnerId]?.name} (${booking.id})`,
+          timestamp
+        };
+
+        setAppState((prev) => ({
+          ...prev,
+          wallets: {
+            ...prev.wallets,
+            [booking.mentorId]: prev.wallets[booking.mentorId] + booking.cost
+          },
+          transactions: [earningTxn, ...prev.transactions],
+          bookings: prev.bookings.map((b) =>
+            b.id === booking.id
+              ? {
+                  ...b,
+                  status: 'Completed',
+                  mentorPaid: true
+                }
+              : b
+          )
+        }));
+
+        showToast(
+          'success',
+          `Session Completed (+${booking.cost} Credits Earned!)`,
+          `Full session fee of ${booking.cost} credits has been added to your wallet.`
+        );
+      };
+
+      // =====================================================================
+      // MODULE 5: MENTOR DESK — CREATE NEW SKILL OFFER
+      // =====================================================================
+      const handleAddFutureSlot = () => {
+        if (!newOfferSlotInput) {
+          setFormErrors((prev) => ({ ...prev, slots: 'Please pick a date and time first.' }));
+          return;
+        }
+        const chosenDate = new Date(newOfferSlotInput);
+        if (isNaN(chosenDate.getTime()) || chosenDate.getTime() <= Date.now()) {
+          setFormErrors((prev) => ({
+            ...prev,
+            slots: 'Time slot must be strictly in the future.'
+          }));
+          return;
+        }
+        const iso = chosenDate.toISOString();
+        if (newOfferSlots.includes(iso)) {
+          setFormErrors((prev) => ({ ...prev, slots: 'This time slot is already added.' }));
+          return;
+        }
+        setNewOfferSlots((prev) => [...prev, iso].sort());
+        setNewOfferSlotInput('');
+        setFormErrors((prev) => {
+          const copy = { ...prev };
+          delete copy.slots;
+          return copy;
+        });
+      };
+
+      const handleCreateOffer = (e) => {
+        e.preventDefault();
+        const errors = {};
+
+        if (!newOfferTitle.trim() || newOfferTitle.trim().length < 5) {
+          errors.title = 'Enter a descriptive skill title (at least 5 characters).';
+        }
+        if (!CATEGORIES.includes(newOfferCategory)) {
+          errors.category = 'Select a valid category.';
+        }
+        if (!LEVELS.includes(newOfferLevel)) {
+          errors.level = 'Select a valid skill level.';
+        }
+        const dur = Number(newOfferDuration);
+        if (![30, 60].includes(dur)) {
+          errors.duration = 'Duration must be 30 or 60 minutes.';
+        }
+        const costNum = Number(newOfferCost);
+        if (!Number.isInteger(costNum) || costNum < 1 || costNum > 5) {
+          errors.cost = 'Credit cost must be between 1 and 5.';
+        }
+        if (!newOfferDescription.trim() || newOfferDescription.trim().length < 15) {
+          errors.description = 'Provide a clear session overview (at least 15 characters).';
+        }
+        const validFutureSlots = newOfferSlots.filter((s) => new Date(s).getTime() > Date.now());
+        if (validFutureSlots.length === 0) {
+          errors.slots = 'Add at least one future time slot before publishing.';
+        }
+
+        if (Object.keys(errors).length > 0) {
+          setFormErrors(errors);
+          showToast('error', 'Form Validation Failed', 'Please fix the highlighted fields before publishing.');
+          return;
+        }
+
+        const newOffer = {
+          id: generateId('offer'),
+          mentorId: currentMember.id,
+          title: newOfferTitle.trim(),
+          category: newOfferCategory,
+          level: newOfferLevel,
+          duration: dur,
+          cost: costNum,
+          description: newOfferDescription.trim(),
+          rating: 5.0,
+          reviewCount: 0,
+          slots: validFutureSlots.map((iso) => ({
+            id: generateId('slot'),
+            startTime: iso,
+            isBooked: false
+          }))
+        };
+
+        setAppState((prev) => ({
+          ...prev,
+          offers: [newOffer, ...prev.offers]
+        }));
+
+        // Reset Form
+        setNewOfferTitle('');
+        setNewOfferCategory('Programming');
+        setNewOfferLevel('Beginner');
+        setNewOfferDuration(60);
+        setNewOfferCost(2);
+        setNewOfferDescription('');
+        setNewOfferSlots([]);
+        setNewOfferSlotInput('');
+        setFormErrors({});
+
+        showToast('success', 'Skill Offer Published!', `"${newOffer.title}" is now live on the Marketplace.`);
+      };
+
+      // =====================================================================
+      // DERIVED DATA FOR VIEWS
+      // =====================================================================
+      const filteredOffers = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        return appState.offers
+          .filter((offer) => {
+            if (selectedCategory !== 'All' && offer.category !== selectedCategory) return false;
+            if (selectedLevel !== 'All' && offer.level !== selectedLevel) return false;
+            if (q) {
+              const mentorName = (memberMap[offer.mentorId]?.name || '').toLowerCase();
+              const matchTitle = offer.title.toLowerCase().includes(q);
+              const matchMentor = mentorName.includes(q);
+              const matchDesc = offer.description.toLowerCase().includes(q);
+              if (!matchTitle && !matchMentor && !matchDesc) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => {
+            if (sortBy === 'cost-asc') return a.cost - b.cost;
+            if (sortBy === 'cost-desc') return b.cost - a.cost;
+            if (sortBy === 'rating-desc') return b.rating - a.rating;
+            return 0;
+          });
+      }, [appState.offers, searchQuery, selectedCategory, selectedLevel, sortBy, memberMap]);
+
+      const myLearnerBookings = useMemo(() => {
+        return appState.bookings
+          .filter((b) => b.learnerId === currentMember.id)
+          .filter((b) => (sessionFilter === 'All' ? true : b.status === sessionFilter))
+          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      }, [appState.bookings, currentMember.id, sessionFilter]);
+
+      const incomingMentorBookings = useMemo(() => {
+        return appState.bookings
+          .filter((b) => b.mentorId === currentMember.id)
+          .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+      }, [appState.bookings, currentMember.id]);
+
+      const myOffers = useMemo(() => {
+        return appState.offers.filter((o) => o.mentorId === currentMember.id);
+      }, [appState.offers, currentMember.id]);
+
+      const myTransactions = useMemo(() => {
+        return appState.transactions
+          .filter((t) => t.memberId === currentMember.id)
+          .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+      }, [appState.transactions, currentMember.id]);
+
+      const walletStats = useMemo(() => {
+        let earned = 0;
+        let spent = 0;
+        myTransactions.forEach((t) => {
+          if (t.amount > 0) earned += t.amount;
+          else spent += Math.abs(t.amount);
+        });
+        return { earned, spent };
+      }, [myTransactions]);
+
+      const activeLearnerCount = useMemo(
+        () =>
+          appState.bookings.filter((b) => b.learnerId === currentMember.id && b.status === 'Booked').length,
+        [appState.bookings, currentMember.id]
+      );
+
+      const pendingMentorCount = useMemo(
+        () =>
+          appState.bookings.filter((b) => b.mentorId === currentMember.id && b.status === 'Booked').length,
+        [appState.bookings, currentMember.id]
+      );
+
+      // Navigation Helper
+      const navigateTo = (tab) => {
+        setActiveTab(tab);
+        setMobileMenuOpen(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const navItems = [
+        { id: 'home', label: 'Home' },
+        { id: 'marketplace', label: 'Marketplace' },
+        { id: 'how', label: 'How It Works' },
+        { id: 'sessions', label: 'My Sessions', badge: activeLearnerCount },
+        { id: 'mentor', label: 'Mentor Desk', badge: pendingMentorCount },
+        { id: 'wallet', label: 'Wallet' }
+      ];
+
+      // =====================================================================
+      // RENDER HELPERS FOR SECTIONS
+      // =====================================================================
+      const renderMarketplaceSection = (isEmbeddedOnHome = false) => {
+        const displayedOffers = isEmbeddedOnHome ? filteredOffers.slice(0, 6) : filteredOffers;
+
+        return (
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            {/* Header */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+              <div>
+                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F2EEFF] text-[#6541C9] font-bold text-xs uppercase tracking-wider mb-3">
+                  <span className="w-2 h-2 rounded-full bg-[#9670F5]"></span>
+                  Peer-to-Peer Skill Exchange
+                </span>
+                <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#111111]">
+                  {isEmbeddedOnHome ? 'Featured Skill Swaps' : 'Skill Marketplace'}
+                </h2>
+                <p className="text-gray-600 mt-2 max-w-2xl text-sm sm:text-base">
+                  Pick an available time slot and book 1-on-1 live learning sessions using your time credits.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-3 self-start md:self-end">
+                <div className="px-4 py-2 rounded-2xl bg-[#F5F5F8] border border-gray-200 text-xs sm:text-sm font-semibold text-gray-700">
+                  Active Learner Slots: <span className="text-[#6541C9] font-extrabold">{activeLearnerCount}/3</span>
+                </div>
+                {isEmbeddedOnHome && (
+                  <button
+                    onClick={() => navigateTo('marketplace')}
+                    className="btn-3d btn-3d-dark px-5 py-2.5 rounded-full text-white font-bold text-sm"
+                  >
+                    View All ({appState.offers.length}) &rarr;
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Search, Filter & Sort Controls */}
+            <div className="glass-card rounded-3xl p-4 sm:p-5 shadow-card mb-8">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-center">
+                {/* Search */}
+                <div className="md:col-span-5 relative">
+                  <svg className="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                  </svg>
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search skill title or mentor name..."
+                    className="w-full pl-11 pr-4 py-3 rounded-2xl bg-[#F5F5F8] border border-transparent focus:border-[#9670F5] focus:bg-white outline-none text-sm font-medium transition-all"
+                  />
+                </div>
+
+                {/* Level Filter */}
+                <div className="md:col-span-3">
+                  <select
+                    value={selectedLevel}
+                    onChange={(e) => setSelectedLevel(e.target.value)}
+                    aria-label="Filter by Level"
+                    className="w-full px-4 py-3 rounded-2xl bg-[#F5F5F8] border border-transparent focus:border-[#9670F5] focus:bg-white outline-none text-sm font-semibold text-gray-800 cursor-pointer"
+                  >
+                    <option value="All">All Skill Levels</option>
+                    {LEVELS.map((lvl) => (
+                      <option key={lvl} value={lvl}>{lvl}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Sort */}
+                <div className="md:col-span-4">
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    aria-label="Sort Offers"
+                    className="w-full px-4 py-3 rounded-2xl bg-[#F5F5F8] border border-transparent focus:border-[#9670F5] focus:bg-white outline-none text-sm font-semibold text-gray-800 cursor-pointer"
+                  >
+                    <option value="recommended">Sort: Recommended</option>
+                    <option value="cost-asc">Credit Cost: Low to High</option>
+                    <option value="cost-desc">Credit Cost: High to Low</option>
+                    <option value="rating-desc">Highest Mentor Rating</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Category Pills */}
+              <div className="flex items-center gap-2.5 overflow-x-auto pt-4 mt-4 border-t border-gray-100 pb-2 px-0.5">
+                {['All', ...CATEGORIES].map((cat) => {
+                  const active = selectedCategory === cat;
+                  return (
+                    <button
+                      key={cat}
+                      onClick={() => setSelectedCategory(cat)}
+                      className={`btn-3d px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap ${
+                        active
+                          ? 'btn-3d-purple text-white'
+                          : 'btn-3d-light text-gray-700 hover:text-[#6541C9]'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Skill Offer Cards Grid */}
+            {displayedOffers.length === 0 ? (
+              <div className="text-center py-16 bg-[#F5F5F8] rounded-3xl border border-dashed border-gray-300">
+                <p className="font-display text-xl font-bold text-gray-800">No matching skill offers found</p>
+                <p className="text-sm text-gray-500 mt-1">Try clearing your search or switching category filters.</p>
+                <button
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSelectedCategory('All');
+                    setSelectedLevel('All');
+                  }}
+                  className="btn-3d btn-3d-purple mt-4 px-5 py-2.5 rounded-full text-white font-bold text-sm"
+                >
+                  Reset Filters
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {displayedOffers.map((offer) => {
+                  const mentor = memberMap[offer.mentorId] || DEMO_MEMBERS[0];
+                  const isOwnOffer = offer.mentorId === currentMember.id;
+                  const openFutureSlots = offer.slots.filter(
+                    (s) => !s.isBooked && new Date(s.startTime).getTime() > Date.now()
+                  );
+                  const isFullyBooked = offer.slots.every((s) => s.isBooked);
+                  const chosenSlotId = selectedSlotsByOffer[offer.id] || '';
+
+                  return (
+                    <TiltCard
+                      key={offer.id}
+                      className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-card flex flex-col justify-between relative overflow-hidden"
+                    >
+                      {/* Top Meta Row */}
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-4">
+                          <span className="px-3 py-1 rounded-full bg-[#F2EEFF] text-[#6541C9] font-bold text-xs">
+                            {offer.category}
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <span className="px-2.5 py-1 rounded-full bg-[#F5F5F8] text-gray-700 font-semibold text-xs">
+                              {offer.level}
+                            </span>
+                            <span className="px-2.5 py-1 rounded-full bg-[#F5F5F8] text-gray-700 font-semibold text-xs">
+                              {offer.duration}m
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Title & Description */}
+                        <h3 className="font-display text-xl font-bold text-[#111111] leading-snug mb-2">
+                          {offer.title}
+                        </h3>
+                        <p className="text-sm text-gray-600 line-clamp-2 mb-5">
+                          {offer.description}
+                        </p>
+
+                        {/* Mentor Info + Rating */}
+                        <div className="flex items-center justify-between p-3 rounded-2xl bg-[#F5F5F8] mb-5">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className={`w-9 h-9 rounded-full bg-gradient-to-br ${mentor.avatarBg} text-white font-bold text-xs flex items-center justify-center shrink-0`}>
+                              {mentor.initials}
+                            </div>
+                            <div className="truncate">
+                              <p className="text-xs font-bold text-[#111111] truncate">
+                                {mentor.name} {isOwnOffer && <span className="text-[#6541C9]">(You)</span>}
+                              </p>
+                              <p className="text-[11px] text-gray-500 truncate">{mentor.role}</p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1 bg-white px-2.5 py-1 rounded-xl border border-gray-200/70 shrink-0">
+                            <span className="text-amber-500 text-xs">&#9733;</span>
+                            <span className="text-xs font-extrabold text-[#111111]">{offer.rating.toFixed(1)}</span>
+                            <span className="text-[11px] text-gray-400">({offer.reviewCount})</span>
+                          </div>
+                        </div>
+
+                        {/* Available Time Slots Selector */}
+                        <div className="mb-5">
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                              Select Time Slot
+                            </span>
+                            <span className="text-[11px] font-semibold text-[#6541C9]">
+                              {openFutureSlots.length} open
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap gap-2">
+                            {offer.slots.map((slot) => {
+                              const isPast = new Date(slot.startTime).getTime() <= Date.now();
+                              const isSelected = chosenSlotId === slot.id;
+                              const disabledSlot = slot.isBooked || isOwnOffer;
+
+                              return (
+                                <button
+                                  key={slot.id}
+                                  type="button"
+                                  disabled={disabledSlot}
+                                  onClick={() =>
+                                    setSelectedSlotsByOffer((prev) => ({
+                                      ...prev,
+                                      [offer.id]: isSelected ? '' : slot.id
+                                    }))
+                                  }
+                                  className={`px-3 py-2 rounded-xl text-left text-xs font-semibold transition-all ${
+                                    slot.isBooked
+                                      ? 'bg-gray-100 text-gray-400 border border-gray-200 line-through cursor-not-allowed'
+                                      : isSelected
+                                      ? 'btn-3d btn-3d-lime text-[#111111] font-bold'
+                                      : isPast
+                                      ? 'btn-3d bg-amber-50 text-amber-800 border border-amber-300 shadow-[0_3px_0_#D97706]'
+                                      : isOwnOffer
+                                      ? 'bg-gray-50 text-gray-500 border border-gray-200 cursor-not-allowed'
+                                      : 'btn-3d btn-3d-light text-gray-800'
+                                  }`}
+                                >
+                                  <div>{formatDateTime(slot.startTime)}</div>
+                                  <div className="text-[10px] opacity-75">
+                                    {slot.isBooked ? 'Booked' : formatRelativeHint(slot.startTime)}
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Footer Price + Action Button */}
+                      <div className="pt-4 border-t border-gray-100 flex items-center justify-between gap-3">
+                        <div>
+                          <span className="text-[11px] font-semibold text-gray-400 block">Session Cost</span>
+                          <span className="font-display text-2xl font-extrabold text-[#111111]">
+                            {offer.cost} <span className="text-xs font-bold text-[#6541C9]">Credits</span>
+                          </span>
+                        </div>
+
+                        {isOwnOffer ? (
+                          <span className="px-4 py-3 rounded-2xl bg-[#F2EEFF] text-[#6541C9] font-bold text-xs border border-[#9670F5]/30">
+                            Your Listing
+                          </span>
+                        ) : isFullyBooked ? (
+                          <button
+                            disabled
+                            className="px-5 py-3 rounded-2xl bg-gray-200 text-gray-500 font-bold text-xs cursor-not-allowed"
+                          >
+                            Fully Booked
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleBookSession(offer)}
+                            className={`btn-3d px-5 py-3 rounded-2xl font-bold text-sm ${
+                              chosenSlotId
+                                ? 'btn-3d-purple text-white'
+                                : 'btn-3d-dark text-white'
+                            }`}
+                          >
+                            {chosenSlotId ? 'Confirm Booking' : 'Book Session'}
+                          </button>
+                        )}
+                      </div>
+                    </TiltCard>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        );
+      };
+
+      const renderHowItWorksSection = () => (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 animate-view">
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#D9FF35] text-[#111111] font-bold text-xs uppercase tracking-wider mb-3 border border-[#111111]">
+              Zero-Money Circular Economy
+            </span>
+            <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#111111] tracking-tight">
+              How SkillSwap Time-Credits Work
+            </h2>
+            <p className="text-gray-600 mt-3 text-base sm:text-lg">
+              Every student starts with <strong>10 Time Credits</strong>. Teach what you love to earn credits, and spend them to master new skills from peers.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            {[
+              {
+                step: '01',
+                title: 'Start with 10 Free Credits',
+                desc: 'Every member wallet is initialized with 10 credits. Switch between Alex, Priya, Rahul, and Emma anytime to test both sides of the marketplace.',
+                accent: 'bg-[#F2EEFF] text-[#6541C9]'
+              },
+              {
+                step: '02',
+                title: 'Book 1-on-1 Live Sessions',
+                desc: 'Pick a future time slot (30 or 60 mins) priced between 1 and 5 credits. Our booking engine prevents overlaps, past slots, and over-booking.',
+                accent: 'bg-[#D9FF35] text-[#111111]'
+              },
+              {
+                step: '03',
+                title: 'Teach & Earn Full Credits',
+                desc: 'Publish your own skill offer in Mentor Desk. Once the session start time arrives, mark it Completed to immediately receive 100% of the session credits.',
+                accent: 'purple-gradient text-white'
+              }
+            ].map((item) => (
+              <TiltCard key={item.step} className="bg-white rounded-3xl p-7 border border-gray-200/80 shadow-card">
+                <div className={`w-12 h-12 rounded-2xl ${item.accent} font-display font-extrabold text-lg flex items-center justify-center mb-5`}>
+                  {item.step}
+                </div>
+                <h3 className="font-display text-xl font-bold text-[#111111] mb-2">{item.title}</h3>
+                <p className="text-sm text-gray-600 leading-relaxed">{item.desc}</p>
+              </TiltCard>
+            ))}
+          </div>
+
+          {/* Fair Cancellation & Protection Rules Card */}
+          <div className="purple-gradient-dark rounded-3xl p-7 sm:p-10 text-white shadow-soft">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-7">
+                <span className="inline-block px-3 py-1 rounded-full bg-[#D9FF35] text-[#111111] font-bold text-xs uppercase mb-3">
+                  Smart Escrow &amp; Refund Rules
+                </span>
+                <h3 className="font-display text-2xl sm:text-3xl font-bold mb-3">
+                  Protected Time-Credit Ledger
+                </h3>
+                <p className="text-purple-100 text-sm sm:text-base leading-relaxed">
+                  Credits are held safely when you book a slot. Need to cancel? Our automated refund policy protects both learners and mentors fairly:
+                </p>
+              </div>
+              <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15">
+                  <p className="text-[#D9FF35] font-display text-2xl font-extrabold">100% Refund</p>
+                  <p className="text-xs text-purple-100 mt-1">
+                    Cancel at least <strong>2 hours</strong> before session start time.
+                  </p>
+                </div>
+                <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15">
+                  <p className="text-[#D9FF35] font-display text-2xl font-extrabold">50% Refund</p>
+                  <p className="text-xs text-purple-100 mt-1">
+                    Cancel within <strong>2 hours</strong> of start (rounded down).
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+
+      const renderMySessionsModule = () => (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 animate-view">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <div>
+              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F2EEFF] text-[#6541C9] font-bold text-xs uppercase mb-2">
+                Module 4 &bull; Learner Dashboard
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#111111]">
+                My Learning Sessions
+              </h2>
+              <p className="text-sm text-gray-600 mt-1">
+                Manage your booked classes, cancel with automatic credit refunds, and rate completed mentors.
+              </p>
+            </div>
+
+            {/* Filter Tabs */}
+            <div className="flex flex-wrap gap-2.5">
+              {['All', 'Booked', 'Completed', 'Cancelled'].map((status) => (
+                <button
+                  key={status}
+                  onClick={() => setSessionFilter(status)}
+                  className={`btn-3d px-4 py-2 rounded-full text-xs sm:text-sm font-bold ${
+                    sessionFilter === status
+                      ? 'btn-3d-dark text-white'
+                      : 'btn-3d-light text-gray-700'
+                  }`}
+                >
+                  {status}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {myLearnerBookings.length === 0 ? (
+            <div className="bg-[#F5F5F8] rounded-3xl p-12 text-center border border-dashed border-gray-300">
+              <p className="font-display text-xl font-bold text-gray-800">No learner sessions in "{sessionFilter}"</p>
+              <p className="text-sm text-gray-500 mt-1 mb-5">
+                Explore the Marketplace to book a session using your {currentBalance} available credits.
+              </p>
+              <button
+                onClick={() => navigateTo('marketplace')}
+                className="btn-3d btn-3d-purple px-6 py-3 rounded-full text-white font-bold text-sm"
+              >
+                Explore Marketplace
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {myLearnerBookings.map((booking) => {
+                const mentor = memberMap[booking.mentorId] || DEMO_MEMBERS[0];
+                const hoursUntilStart = (new Date(booking.startTime).getTime() - Date.now()) / (1000 * 60 * 60);
+                const expectedRefund =
+                  hoursUntilStart >= 2 ? booking.cost : Math.floor(booking.cost * 0.5);
+
+                const statusStyles = {
+                  Booked: 'bg-[#F2EEFF] text-[#6541C9] border-[#9670F5]/30',
+                  Completed: 'bg-[#D9FF35] text-[#111111] border-[#111111]',
+                  Cancelled: 'bg-red-50 text-red-700 border-red-200'
+                };
+
+                return (
+                  <div
+                    key={booking.id}
+                    className="bg-white rounded-3xl p-6 border border-gray-200/90 shadow-card flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <span className="font-mono text-xs font-bold px-3 py-1 rounded-lg bg-[#F5F5F8] text-gray-700">
+                          {booking.id}
+                        </span>
+                        <span className={`px-3 py-1 rounded-full text-xs font-extrabold border ${statusStyles[booking.status]}`}>
+                          {booking.status}
+                        </span>
+                      </div>
+
+                      <h3 className="font-display text-xl font-bold text-[#111111] mb-1">
+                        {booking.skillTitle}
+                      </h3>
+                      <p className="text-xs font-semibold text-gray-500 mb-4">
+                        Mentor: <span className="text-[#111111] font-bold">{mentor.name}</span> &bull; {booking.category}
+                      </p>
+
+                      <div className="grid grid-cols-3 gap-2.5 p-3.5 rounded-2xl bg-[#F5F5F8] mb-5 text-xs">
+                        <div>
+                          <span className="text-gray-400 block">Schedule</span>
+                          <span className="font-bold text-[#111111]">{formatDateTime(booking.startTime)}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-400 block">Duration</span>
+                          <span className="font-bold text-[#111111]">{booking.duration} mins</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-400 block">Cost</span>
+                          <span className="font-bold text-[#6541C9]">{booking.cost} Credits</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
+                      {booking.status === 'Booked' && (
+                        <>
+                          <span className="text-[11px] font-semibold text-gray-500">
+                            Cancel now &rarr; <strong className="text-[#111111]">{expectedRefund} cr</strong> refund
+                          </span>
+                          <button
+                            onClick={() => handleCancelBooking(booking)}
+                            className="btn-3d btn-3d-danger px-4 py-2.5 rounded-xl text-red-700 font-bold text-xs"
+                          >
+                            Cancel Session
+                          </button>
+                        </>
+                      )}
+
+                      {booking.status === 'Completed' && !booking.rated && (
+                        <>
+                          <span className="text-xs font-semibold text-gray-600">
+                            Session finished! Share feedback:
+                          </span>
+                          <button
+                            onClick={() => {
+                              setRatingModalBooking(booking);
+                              setRatingStars(5);
+                              setRatingReview('');
+                            }}
+                            className="btn-3d btn-3d-lime px-4 py-2.5 rounded-xl text-[#111111] font-bold text-xs"
+                          >
+                            &#9733; Rate Mentor (1-5)
+                          </button>
+                        </>
+                      )}
+
+                      {booking.status === 'Completed' && booking.rated && (
+                        <div className="w-full flex items-center justify-between text-xs bg-[#F2EEFF] px-3.5 py-2.5 rounded-xl">
+                          <span className="font-bold text-[#6541C9]">
+                            Your Rating: {'★'.repeat(booking.ratingGiven)}{'☆'.repeat(5 - booking.ratingGiven)} ({booking.ratingGiven}/5)
+                          </span>
+                          <span className="text-gray-500 font-semibold">Locked</span>
+                        </div>
+                      )}
+
+                      {booking.status === 'Cancelled' && (
+                        <div className="w-full text-xs text-gray-500 font-semibold">
+                          Cancelled &bull; Refunded <strong className="text-[#111111]">{booking.refundAmount ?? 0} credits</strong>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      );
+
+      const renderMentorDeskModule = () => (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 animate-view">
+          <div className="mb-8">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#D9FF35] text-[#111111] border border-[#111111] font-bold text-xs uppercase mb-2">
+              Module 5 &bull; Mentor Studio
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#111111]">
+              Mentor Desk — {currentMember.name}
+            </h2>
+            <p className="text-sm text-gray-600 mt-1">
+              Publish new skill workshops with future slots and complete incoming learner sessions to earn credits.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* LEFT: CREATE NEW SKILL OFFER FORM */}
+            <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 border border-gray-200 shadow-card">
+              <h3 className="font-display text-xl font-bold text-[#111111] mb-1">
+                Create New Skill Offer
+              </h3>
+              <p className="text-xs text-gray-500 mb-5">
+                All fields and at least one future time slot are strictly validated.
+              </p>
+
+              <form onSubmit={handleCreateOffer} className="space-y-4" noValidate>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Skill Title *</label>
+                  <input
+                    type="text"
+                    value={newOfferTitle}
+                    onChange={(e) => setNewOfferTitle(e.target.value)}
+                    placeholder="e.g., Full-Stack Next.js & Tailwind Crash Course"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F8] border border-gray-200 focus:border-[#9670F5] focus:bg-white outline-none text-sm"
+                  />
+                  {formErrors.title && <p className="text-xs text-red-600 font-semibold mt-1">{formErrors.title}</p>}
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">Category *</label>
+                    <select
+                      value={newOfferCategory}
+                      onChange={(e) => setNewOfferCategory(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F8] border border-gray-200 focus:border-[#9670F5] outline-none text-sm font-medium"
+                    >
+                      {CATEGORIES.map((c) => (
+                        <option key={c} value={c}>{c}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">Difficulty Level *</label>
+                    <select
+                      value={newOfferLevel}
+                      onChange={(e) => setNewOfferLevel(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F8] border border-gray-200 focus:border-[#9670F5] outline-none text-sm font-medium"
+                    >
+                      {LEVELS.map((l) => (
+                        <option key={l} value={l}>{l}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">Duration *</label>
+                    <select
+                      value={newOfferDuration}
+                      onChange={(e) => setNewOfferDuration(Number(e.target.value))}
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F8] border border-gray-200 focus:border-[#9670F5] outline-none text-sm font-medium"
+                    >
+                      <option value={30}>30 Minutes</option>
+                      <option value={60}>60 Minutes</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">Credit Cost (1-5) *</label>
+                    <select
+                      value={newOfferCost}
+                      onChange={(e) => setNewOfferCost(Number(e.target.value))}
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F8] border border-gray-200 focus:border-[#9670F5] outline-none text-sm font-medium"
+                    >
+                      {[1, 2, 3, 4, 5].map((num) => (
+                        <option key={num} value={num}>{num} {num === 1 ? 'Credit' : 'Credits'}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Session Overview *</label>
+                  <textarea
+                    rows={3}
+                    value={newOfferDescription}
+                    onChange={(e) => setNewOfferDescription(e.target.value)}
+                    placeholder="Describe what learners will build or practice during this session..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F8] border border-gray-200 focus:border-[#9670F5] focus:bg-white outline-none text-sm"
+                  />
+                  {formErrors.description && (
+                    <p className="text-xs text-red-600 font-semibold mt-1">{formErrors.description}</p>
+                  )}
+                </div>
+
+                {/* Future Slots Picker */}
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">
+                    Add Future Time Slots *
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="datetime-local"
+                      value={newOfferSlotInput}
+                      onChange={(e) => setNewOfferSlotInput(e.target.value)}
+                      className="flex-1 px-3 py-2.5 rounded-xl bg-[#F5F5F8] border border-gray-200 focus:border-[#9670F5] outline-none text-xs sm:text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddFutureSlot}
+                      className="btn-3d btn-3d-dark px-4 py-2.5 rounded-xl text-white font-bold text-xs shrink-0"
+                    >
+                      + Add Slot
+                    </button>
+                  </div>
+                  {formErrors.slots && <p className="text-xs text-red-600 font-semibold mt-1">{formErrors.slots}</p>}
+
+                  {newOfferSlots.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-2.5">
+                      {newOfferSlots.map((iso) => (
+                        <span
+                          key={iso}
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F2EEFF] text-[#6541C9] text-xs font-bold"
+                        >
+                          {formatDateTime(iso)}
+                          <button
+                            type="button"
+                            onClick={() => setNewOfferSlots((prev) => prev.filter((s) => s !== iso))}
+                            className="text-red-500 hover:text-red-700 font-extrabold"
+                          >
+                            &times;
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  className="btn-3d btn-3d-purple w-full py-3.5 rounded-2xl text-white font-bold text-sm"
+                >
+                  Publish Skill Offer
+                </button>
+              </form>
+            </div>
+
+            {/* RIGHT: INCOMING LEARNER BOOKINGS & MY PUBLISHED OFFERS */}
+            <div className="lg:col-span-7 space-y-6">
+              {/* Incoming Learner Bookings */}
+              <div className="bg-white rounded-3xl p-6 sm:p-7 border border-gray-200 shadow-card">
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 className="font-display text-xl font-bold text-[#111111]">
+                      Incoming Learner Bookings ({incomingMentorBookings.length})
+                    </h3>
+                    <p className="text-xs text-gray-500">
+                      Sorted chronologically. Mark sessions Completed at or after start time to receive full credits.
+                    </p>
+                  </div>
+                </div>
+
+                {incomingMentorBookings.length === 0 ? (
+                  <div className="p-8 rounded-2xl bg-[#F5F5F8] text-center text-sm text-gray-500">
+                    No learners have booked your offers yet. Switch to another member and book one of {currentMember.name}'s skills!
+                  </div>
+                ) : (
+                  <div className="space-y-3.5">
+                    {incomingMentorBookings.map((booking) => {
+                      const learner = memberMap[booking.learnerId] || DEMO_MEMBERS[0];
+                      const canCompleteNow =
+                        booking.status === 'Booked' && Date.now() >= new Date(booking.startTime).getTime();
+
+                      return (
+                        <div
+                          key={booking.id}
+                          className="p-4 rounded-2xl bg-[#F5F5F8] border border-gray-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                        >
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2 mb-1">
+                              <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-white text-gray-700">
+                                {booking.id}
+                              </span>
+                              <span className="text-xs font-bold text-[#6541C9]">
+                                {formatDateTime(booking.startTime)} ({formatRelativeHint(booking.startTime)})
+                              </span>
+                            </div>
+                            <h4 className="font-display font-bold text-base text-[#111111]">
+                              {booking.skillTitle}
+                            </h4>
+                            <p className="text-xs text-gray-600 mt-0.5">
+                              Learner: <strong>{learner.name}</strong> &bull; Payout: <strong className="text-[#111111]">+{booking.cost} Credits</strong>
+                            </p>
+                          </div>
+
+                          <div className="shrink-0 flex items-center gap-2">
+                            {booking.status === 'Completed' ? (
+                              <span className="px-3.5 py-2 rounded-xl bg-[#D9FF35] text-[#111111] border border-[#111111] font-bold text-xs">
+                                Completed (+{booking.cost} Cr Earned)
+                              </span>
+                            ) : booking.status === 'Cancelled' ? (
+                              <span className="px-3.5 py-2 rounded-xl bg-red-50 text-red-600 font-bold text-xs">
+                                Cancelled by Learner
+                              </span>
+                            ) : (
+                              <button
+                                onClick={() => handleCompleteSession(booking)}
+                                className={`btn-3d px-4 py-2.5 rounded-xl font-bold text-xs ${
+                                  canCompleteNow
+                                    ? 'btn-3d-purple text-white'
+                                    : 'btn-3d-light text-gray-600'
+                                }`}
+                              >
+                                {canCompleteNow ? `Mark Completed (+${booking.cost} Cr)` : 'Starts Later (Locked)'}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Mentor's Active Offers */}
+              <div className="bg-white rounded-3xl p-6 sm:p-7 border border-gray-200 shadow-card">
+                <h3 className="font-display text-lg font-bold text-[#111111] mb-4">
+                  Your Published Offers ({myOffers.length})
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {myOffers.map((o) => (
+                    <div key={o.id} className="p-4 rounded-2xl bg-[#F5F5F8] border border-gray-200/70">
+                      <div className="flex items-center justify-between text-xs mb-1">
+                        <span className="font-bold text-[#6541C9]">{o.category}</span>
+                        <span className="font-extrabold text-[#111111]">{o.cost} Credits</span>
+                      </div>
+                      <p className="font-display font-bold text-sm text-[#111111] line-clamp-1">{o.title}</p>
+                      <p className="text-[11px] text-gray-500 mt-1">
+                        {o.slots.length} total slots &bull; &#9733; {o.rating.toFixed(1)} ({o.reviewCount} reviews)
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+
+      const renderWalletModule = () => (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 animate-view">
+          <div className="mb-8">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F2EEFF] text-[#6541C9] font-bold text-xs uppercase mb-2">
+              Module 2 &bull; Time-Credit Ledger
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#111111]">
+              Credit Wallet — {currentMember.name}
+            </h2>
+            <p className="text-sm text-gray-600 mt-1">
+              Real-time chronological audit trail of initial grants, session bookings, refunds, and mentor earnings.
+            </p>
+          </div>
+
+          {/* Wallet Balance Hero Card + Stats */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+            <div className="lg:col-span-6 purple-gradient-dark rounded-3xl p-7 sm:p-8 text-white shadow-soft relative overflow-hidden">
+              <div className="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-[#D9FF35]/20 blur-2xl pointer-events-none"></div>
+              <div className="flex items-center justify-between mb-6">
+                <span className="text-xs font-bold uppercase tracking-widest text-purple-200">
+                  Available Time Balance
+                </span>
+                <span className="px-3 py-1 rounded-full bg-[#D9FF35] text-[#111111] font-extrabold text-xs">
+                  1 Credit = 1 Skill Unit
+                </span>
+              </div>
+              <div className="font-display text-5xl sm:text-6xl font-extrabold tracking-tight flex items-baseline gap-3">
+                <AnimatedCredits value={currentBalance} />
+                <span className="text-xl sm:text-2xl font-bold text-[#D9FF35]">Credits</span>
+              </div>
+              <p className="text-xs text-purple-200 mt-4">
+                Account Holder: <strong className="text-white">{currentMember.name}</strong> &bull; Negative balances strictly prevented.
+              </p>
+            </div>
+
+            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-card flex flex-col justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
+                  Total Credits Inflow
+                </span>
+                <p className="font-display text-4xl font-extrabold text-emerald-600 my-2">
+                  +{walletStats.earned}
+                </p>
+                <p className="text-xs text-gray-500">
+                  Includes initial 10-credit grant, mentor earnings &amp; refunds.
+                </p>
+              </div>
+
+              <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-card flex flex-col justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
+                  Total Credits Spent
+                </span>
+                <p className="font-display text-4xl font-extrabold text-[#6541C9] my-2">
+                  -{walletStats.spent}
+                </p>
+                <p className="text-xs text-gray-500">
+                  Invested in 1-on-1 peer learning sessions.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Transaction History Ledger */}
+          <div className="bg-white rounded-3xl border border-gray-200 shadow-card overflow-hidden">
+            <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
+              <h3 className="font-display text-lg font-bold text-[#111111]">
+                Transaction Ledger ({myTransactions.length})
+              </h3>
+              <span className="text-xs font-semibold text-gray-500">Latest first</span>
+            </div>
+
+            <div className="divide-y divide-gray-100">
+              {myTransactions.map((txn) => {
+                const isPositive = txn.amount > 0;
+                return (
+                  <div
+                    key={txn.id}
+                    className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F5F5F8]/60 transition-colors"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-[#F5F5F8] text-gray-600">
+                          {txn.id}
+                        </span>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                            txn.type === 'Mentor Earnings'
+                              ? 'bg-[#D9FF35] text-[#111111]'
+                              : txn.type === 'Cancellation Refund'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : txn.type === 'Session Booking'
+                              ? 'bg-[#F2EEFF] text-[#6541C9]'
+                              : 'bg-gray-100 text-gray-700'
+                          }`}
+                        >
+                          {txn.type}
+                        </span>
+                        <span className="text-xs text-gray-400">{formatDateTime(txn.timestamp)}</span>
+                      </div>
+                      <p className="text-sm font-semibold text-[#111111]">{txn.description}</p>
+                    </div>
+
+                    <div
+                      className={`font-display text-lg font-extrabold shrink-0 ${
+                        isPositive ? 'text-emerald-600' : 'text-[#111111]'
+                      }`}
+                    >
+                      {isPositive ? `+${txn.amount}` : txn.amount} Credits
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      );
+
+      // =====================================================================
+      // MAIN RENDER
+      // =====================================================================
+      return (
+        <div className="min-h-screen flex flex-col bg-white text-[#111111]">
+          {/* STICKY HEADER / NAVIGATION */}
+          <header className="sticky top-0 z-40 glass-nav">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 sm:h-20 flex items-center justify-between gap-3">
+              {/* Brand Logo */}
+              <button
+                onClick={() => navigateTo('home')}
+                className="flex items-center gap-3 group text-left focus:outline-none"
+              >
+                <SkillSwapLogo size="md" />
+                <div>
+                  <span className="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-[#111111] block leading-none">
+                    Skill<span className="text-[#6541C9]">Swap</span>
+                  </span>
+                </div>
+              </button>
+
+              {/* Desktop Navigation Links */}
+              <nav className="hidden lg:flex items-center gap-1.5 bg-[#F5F5F8] p-1.5 rounded-full border border-gray-200/70">
+                {navItems.map((item) => {
+                  const active = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => navigateTo(item.id)}
+                      className={`btn-3d px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 ${
+                        active
+                          ? 'btn-3d-dark text-white'
+                          : 'bg-white/80 text-gray-700 border border-gray-200 shadow-[0_3px_0_#D4D4D8] hover:text-[#111111]'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      {typeof item.badge === 'number' && item.badge > 0 && (
+                        <span className="px-1.5 py-0.2 rounded-full bg-[#D9FF35] text-[#111111] text-[10px] font-extrabold">
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+
+              {/* Right Controls: Live Credit Pill + Member Switcher + Mobile Hamburger */}
+              <div className="flex items-center gap-2 sm:gap-3">
+                {/* Live Animated Wallet Pill */}
+                <button
+                  onClick={() => navigateTo('wallet')}
+                  title="Open Credit Wallet"
+                  className="btn-3d btn-3d-lime flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-[#111111] font-display font-extrabold text-xs sm:text-sm"
+                >
+                  <span>&#9889;</span>
+                  <AnimatedCredits value={currentBalance} />
+                  <span className="hidden sm:inline">Credits</span>
+                </button>
+
+                {/* Member Selector Dropdown */}
+                <div className="relative">
+                  <select
+                    value={currentMember.id}
+                    onChange={(e) => handleSwitchMember(e.target.value)}
+                    aria-label="Switch Demo Member"
+                    className="appearance-none pl-3 pr-7 sm:pl-3.5 sm:pr-8 py-2 rounded-full bg-[#F2EEFF] text-[#6541C9] border border-[#9670F5]/40 font-bold text-xs sm:text-sm cursor-pointer outline-none focus:border-[#6541C9]"
+                  >
+                    {DEMO_MEMBERS.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6541C9] text-xs">
+                    &#9662;
+                  </span>
+                </div>
+
+                {/* Mobile / Tablet Hamburger Button */}
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen((prev) => !prev)}
+                  aria-label="Toggle Menu"
+                  className="btn-3d btn-3d-light lg:hidden p-2.5 rounded-xl text-[#111111]"
+                >
+                  {mobileMenuOpen ? (
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  ) : (
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Mobile Drawer Navigation */}
+            {mobileMenuOpen && (
+              <div className="lg:hidden bg-white border-t border-gray-100 px-4 pt-3 pb-5 space-y-2.5 shadow-xl">
+                {navItems.map((item) => {
+                  const active = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => navigateTo(item.id)}
+                      className={`btn-3d w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-bold ${
+                        active
+                          ? 'btn-3d-purple text-white'
+                          : 'btn-3d-light text-gray-800'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      {typeof item.badge === 'number' && item.badge > 0 && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#D9FF35] text-[#111111] text-xs font-extrabold">
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </header>
+
+          {/* TOAST NOTIFICATION BANNER */}
+          {toast && (
+            <div className="fixed bottom-5 right-4 left-4 sm:left-auto sm:w-96 z-50 animate-view">
+              <div
+                className={`rounded-2xl p-4 shadow-2xl border flex items-start justify-between gap-3 ${
+                  toast.type === 'error'
+                    ? 'bg-[#111111] text-white border-red-500'
+                    : toast.type === 'success'
+                    ? 'bg-[#111111] text-white border-[#D9FF35]'
+                    : 'bg-white text-[#111111] border-[#9670F5]'
+                }`}
+              >
+                <div>
+                  <p
+                    className={`font-display font-bold text-sm ${
+                      toast.type === 'error'
+                        ? 'text-red-400'
+                        : toast.type === 'success'
+                        ? 'text-[#D9FF35]'
+                        : 'text-[#6541C9]'
+                    }`}
+                  >
+                    {toast.title}
+                  </p>
+                  <p className="text-xs opacity-90 mt-1 leading-relaxed">{toast.message}</p>
+                </div>
+                <button
+                  onClick={() => setToast(null)}
+                  className="text-xs opacity-60 hover:opacity-100 font-bold px-1"
+                >
+                  &times;
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* MAIN PAGE CONTENT */}
+          <main className="flex-1">
+            {activeTab === 'home' && (
+              <>
+                {/* SPECTACULAR ASYMMETRIC 3D HERO SECTION */}
+                <section className="hero-mesh relative overflow-hidden pt-8 pb-14 sm:pt-12 sm:pb-20 lg:py-20 border-b border-purple-100">
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                      {/* LEFT COLUMN ON DESKTOP: INTERACTIVE 3D SCENE */}
+                      <div className="lg:col-span-6 order-2 lg:order-1">
+                        <Hero3DScene />
+                      </div>
+
+                      {/* RIGHT COLUMN ON DESKTOP: BOLD TYPOGRAPHY & EXAM ROLL NUMBER BADGE */}
+                      <div className="lg:col-span-6 order-1 lg:order-2 text-left">
+                        {/* MANDATORY PROMINENT EXAM ROLL NUMBER BADGE */}
+                        <ExamRollBadge variant="hero" />
+
+                        <h1 className="font-display text-4xl sm:text-6xl lg:text-[64px] font-extrabold tracking-tight text-[#111111] leading-[1.05] mb-5">
+                          Learn Skills.
+                          <br />
+                          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#6541C9] to-[#9670F5]">
+                            Share Knowledge.
+                          </span>
+                          <br />
+                          Grow Together.
+                        </h1>
+
+                        <p className="text-gray-600 text-base sm:text-lg lg:text-xl max-w-xl leading-relaxed mb-8">
+                          Discover talented students, exchange knowledge and unlock your potential through peer-to-peer learning.
+                        </p>
+
+                        {/* Primary & Secondary CTAs */}
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 mb-8">
+                          <button
+                            onClick={() => navigateTo('marketplace')}
+                            className="btn-3d btn-3d-purple px-8 py-4 rounded-full text-white font-display font-bold text-base text-center"
+                          >
+                            Explore Skills &rarr;
+                          </button>
+                          <button
+                            onClick={() => navigateTo('how')}
+                            className="btn-3d btn-3d-light px-8 py-4 rounded-full text-[#111111] font-display font-bold text-base text-center"
+                          >
+                            How It Works
+                          </button>
+                        </div>
+
+                        {/* Quick Demo Account Strip */}
+                        <div className="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 max-w-xl">
+                          <div className="flex items-center gap-3">
+                            <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${currentMember.avatarBg} text-white font-bold text-xs flex items-center justify-center`}>
+                              {currentMember.initials}
+                            </div>
+                            <div>
+                              <p className="text-xs text-gray-500 font-semibold">
+                                {currentMember.id === 'sanjeev' ? 'Verified Candidate Profile' : 'Active Student Account'}
+                              </p>
+                              <p className="text-sm font-bold text-[#111111]">
+                                {currentMember.name} &bull; <span className="text-[#6541C9]">{currentBalance} Credits</span>
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex gap-2.5">
+                            <button
+                              onClick={() => navigateTo('sessions')}
+                              className="btn-3d btn-3d-light px-3.5 py-2 rounded-xl text-xs font-bold text-[#111111]"
+                            >
+                              My Sessions ({activeLearnerCount})
+                            </button>
+                            <button
+                              onClick={() => navigateTo('mentor')}
+                              className="btn-3d btn-3d-dark px-3.5 py-2 rounded-xl text-white text-xs font-bold"
+                            >
+                              Mentor Desk
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* FEATURED MARKETPLACE PREVIEW ON HOMEPAGE */}
+                {renderMarketplaceSection(true)}
+
+                {/* HOW IT WORKS OVERVIEW */}
+                {renderHowItWorksSection()}
+              </>
+            )}
+
+            {activeTab === 'marketplace' && renderMarketplaceSection(false)}
+            {activeTab === 'how' && renderHowItWorksSection()}
+            {activeTab === 'sessions' && renderMySessionsModule()}
+            {activeTab === 'mentor' && renderMentorDeskModule()}
+            {activeTab === 'wallet' && renderWalletModule()}
+          </main>
+
+          {/* RATING MODAL (MODULE 4) */}
+          {ratingModalBooking && (
+            <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-gray-200 animate-view">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="px-3 py-1 rounded-full bg-[#D9FF35] text-[#111111] font-bold text-xs">
+                    Session Feedback
+                  </span>
+                  <button
+                    onClick={() => setRatingModalBooking(null)}
+                    className="text-gray-400 hover:text-black text-xl font-bold"
+                  >
+                    &times;
+                  </button>
+                </div>
+
+                <h3 className="font-display text-2xl font-bold text-[#111111]">
+                  Rate Your Mentor
+                </h3>
+                <p className="text-xs text-gray-500 mt-1 mb-5">
+                  How was your session <strong>"{ratingModalBooking.skillTitle}"</strong> with{' '}
+                  <strong>{memberMap[ratingModalBooking.mentorId]?.name}</strong>? (One rating allowed)
+                </p>
+
+                <form onSubmit={handleSubmitRating} className="space-y-4">
+                  <div className="flex items-center justify-center gap-2 py-3 bg-[#F5F5F8] rounded-2xl">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setRatingStars(star)}
+                        className={`text-3xl transition-transform hover:scale-110 ${
+                          star <= ratingStars ? 'text-amber-400' : 'text-gray-300'
+                        }`}
+                      >
+                        &#9733;
+                      </button>
+                    ))}
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                      Short Review (Optional)
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={ratingReview}
+                      onChange={(e) => setRatingReview(e.target.value)}
+                      placeholder="Helpful, clear explanations, great examples..."
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F8] border border-gray-200 focus:border-[#9670F5] outline-none text-sm"
+                    />
+                  </div>
+
+                  <div className="flex gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setRatingModalBooking(null)}
+                      className="btn-3d btn-3d-light flex-1 py-3 rounded-xl text-gray-700 font-bold text-sm"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="btn-3d btn-3d-purple flex-1 py-3 rounded-xl text-white font-bold text-sm"
+                    >
+                      Submit {ratingStars}/5 Rating
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* WEBSITE FOOTER WITH REPEATED EXAM ROLL NUMBER */}
+          <footer className="bg-[#111111] text-white mt-16 border-t border-white/10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-white/10">
+                <div>
+                  <div className="flex items-center gap-3 mb-2.5 group">
+                    <SkillSwapLogo size="sm" />
+                    <span className="font-display font-extrabold text-2xl tracking-tight">
+                      Skill<span className="text-[#9670F5]">Swap</span>
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-400 max-w-md">
+                    Learn Skills. Share Knowledge. Grow Together. A peer-to-peer time-credit learning platform built for students.
+                  </p>
+                </div>
+
+                {/* REPEATED PROMINENT EXAM ROLL NUMBER IN FOOTER */}
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+                  <ExamRollBadge variant="footer" />
+                  <button
+                    onClick={handleResetDemo}
+                    className="btn-3d btn-3d-glass-dark px-4 py-2.5 rounded-full text-xs font-bold text-gray-100"
+                  >
+                    Reset Demo Data
+                  </button>
+                </div>
+              </div>
+
+              <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
+                <p>
+                  &copy; {new Date().getFullYear()} SkillSwap Practical Examination Build by{' '}
+                  <strong className="text-white">{CANDIDATE_NAME}</strong> &bull;{' '}
+                  <strong className="text-[#D9FF35]">EXAM ROLL NO: {EXAM_ROLL_NUMBER}</strong>
+                </p>
+                <div className="flex flex-wrap gap-4">
+                  {navItems.map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={() => navigateTo(item.id)}
+                      className="hover:text-[#D9FF35] transition-colors"
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
